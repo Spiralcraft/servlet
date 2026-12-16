@@ -15,6 +15,42 @@
 
     <detail>
 
+
+    <scm:Change>
+      <revision>-dev129
+      </revision>
+      <notes>
+        <scm:Note>Added pre-commit response modifier for security policies
+        </scm:Note>
+      </notes>
+      
+      <path>source/spiralcraft/servlet/kit
+      </path>
+      
+      <resources>
+        <URI>ResponseModifier.java
+        </URI>
+        <URI>SecurityHeaderModifier.java
+        </URI>
+        <URI>StatusResponse.java
+        </URI>
+      </resources>
+      
+    </scm:Change>
+
+    <scm:Change>
+      <revision>-dev129
+      </revision>
+      <notes>
+        <scm:Note>Make ExpressionFilter into a configurable component
+        </scm:Note>
+      </notes>
+      
+      <path>source/spiralcraft/servlet/autofilter/ExpressionFilter.java
+      </path>
+      
+    </scm:Change>
+
     <scm:Change>
       <revision>-dev129
       </revision>
