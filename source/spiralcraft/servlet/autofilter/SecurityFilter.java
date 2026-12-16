@@ -28,6 +28,7 @@ import spiralcraft.security.auth.LoginEntry;
 import spiralcraft.security.auth.OneTimeCodeCredential;
 import spiralcraft.security.auth.TestAuthenticator;
 import spiralcraft.servlet.autofilter.spi.FocusFilter;
+import spiralcraft.servlet.kit.HttpCookie;
 import spiralcraft.codec.text.Base64Codec;
 import spiralcraft.command.Command;
 import spiralcraft.command.CommandAdapter;
@@ -477,7 +478,8 @@ public class SecurityFilter
       
 
       
-      Cookie cookie=new Cookie(qualifiedCookieName,data);
+      HttpCookie cookie=new HttpCookie(qualifiedCookieName,data);
+      cookie.setHttpOnly(true);
       
       // Compute seconds, or session level persistence
       cookie.setMaxAge(minutesToPersist>0?minutesToPersist*60:-1);
@@ -753,7 +755,8 @@ public class SecurityFilter
 
   private void clearCookie()
   {
-    Cookie cookie=new Cookie(qualifiedCookieName,"");
+    HttpCookie cookie=new HttpCookie(qualifiedCookieName,"");
+    cookie.setHttpOnly(true);
     if (cookieDomain!=null)
     { cookie.setDomain(cookieDomain);
     }
