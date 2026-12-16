@@ -16,6 +16,27 @@
     <detail>
 
     <scm:Change>
+      <revision>-dev129
+      </revision>
+      <notes>
+        <scm:Note>Extend the cookie attributes to cover current security practices
+        </scm:Note>
+      </notes>
+      
+      <path>source/spiralcraft/servlet
+      </path>
+      
+      <resources>
+        <URI>autofilter/SecurityFilter.java
+        </URI>
+        <URI>kit/HttpCookie.java
+        </URI>
+      
+      </resources>
+    </scm:Change>
+
+
+    <scm:Change>
       <revision>-dev128
       </revision>
       <notes>
