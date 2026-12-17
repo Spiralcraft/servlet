@@ -20,6 +20,26 @@
       <revision>-dev129
       </revision>
       <notes>
+        <scm:Note>Pass through content type on error dispatches
+        </scm:Note>
+      </notes>
+      
+      <path>source/spiralcraft/servlet/kit
+      </path>
+      
+      <resources>
+        <URI>DispatcherType.java
+        </URI>
+        <URI>AbstractHttpServletRequest.java
+        </URI>
+      </resources>
+      
+    </scm:Change>
+
+    <scm:Change>
+      <revision>-dev129
+      </revision>
+      <notes>
         <scm:Note>Added pre-commit response modifier for security policies
         </scm:Note>
       </notes>
