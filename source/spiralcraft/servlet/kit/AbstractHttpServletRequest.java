@@ -76,14 +76,6 @@ public abstract class AbstractHttpServletRequest
     _altDateFormats[1].setTimeZone(TimeZone.getTimeZone("GMT"));
   }
 
-  public enum RequestSource
-  {
-    FORWARD
-    ,INCLUDE
-    ,REQUEST
-    ,ERROR
-  }
-  
 	protected class Variable
 	{
 		public String name;
@@ -109,7 +101,7 @@ public abstract class AbstractHttpServletRequest
   protected long _startTime;
   protected String _characterEncoding;
   protected ContentTypeHeader _contentType;
-  protected RequestSource _source;
+  protected DispatcherType _source;
 
   protected ClassLog _log
     =ClassLog.getInstance(AbstractHttpServletRequest.class);
@@ -136,7 +128,7 @@ public abstract class AbstractHttpServletRequest
   }
 
   
-  public RequestSource getSource()
+  public DispatcherType getSource()
   { return _source;
   }
   
