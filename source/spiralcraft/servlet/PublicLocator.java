@@ -36,6 +36,7 @@ public class PublicLocator
   private final Integer securePort;
   private final Integer standardPort;
   private final String basePath;
+  private final boolean secureOnly;
   
   
   public static final PublicLocator get(ServletContext context)
@@ -68,11 +69,26 @@ public class PublicLocator
     ,Integer securePort
     ,String basePath
     )
+  { this(serverName,standardPort,securePort,basePath,false);
+  }
+
+  /**
+   * @param secureOnly The application serves only HTTPS: standardLink
+   *   returns the secure link
+   */
+  public PublicLocator
+    (String serverName
+    ,Integer standardPort
+    ,Integer securePort
+    ,String basePath
+    ,boolean secureOnly
+    )
   {
     this.serverName=serverName;
     this.securePort=securePort;
     this.standardPort=standardPort;
     this.basePath=basePath;
+    this.secureOnly=secureOnly;
   }
 
   public final void set(ServletContext context)
@@ -122,7 +138,11 @@ public class PublicLocator
   
   public String standardLink(String relativePath,HttpServletRequest request)
   {
-    if (standardPort!=null && standardPort<0 && securePort!=null && securePort>0)
+    if (secureOnly
+        || (standardPort!=null && standardPort<0
+            && securePort!=null && securePort>0
+           )
+       )
     { return secureLink(relativePath,request);
     }
     Integer port
