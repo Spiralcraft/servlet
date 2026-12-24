@@ -1,0 +1,19 @@
+<project name="spiralcraft-servlet.test" basedir="." default="test">
+
+  <import file="../build.xml"/>
+
+  <target name="test" depends="clean">
+    <devtask
+      codebase=".."
+      exec="--log out/spiralcraft --consoleLog Test"
+    />
+  </target>
+
+  <target name="clean">
+    <mkdir dir="out"/>
+    <delete>
+      <fileset dir="out" includes="**/*"/>
+    </delete>
+  </target>
+
+</project>

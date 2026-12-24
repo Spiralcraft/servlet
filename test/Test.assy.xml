@@ -1,0 +1,17 @@
+<task:TaskRunner
+  xmlns:task="class:/spiralcraft/task/"
+  >
+  <!-- The module's tests, run by test.ant.xml from this directory -->
+  <chain>
+    <task:Sequence>
+      <scenarios>
+        <kt:SecurityHeaderModifierTest
+          xmlns:kt="class:/spiralcraft/servlet/kit/test/"
+        />
+        <st:PublicLocatorTest
+          xmlns:st="class:/spiralcraft/servlet/test/"
+        />
+      </scenarios>
+    </task:Sequence>
+  </chain>
+</task:TaskRunner>

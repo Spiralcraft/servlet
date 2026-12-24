@@ -1,0 +1,65 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:st="class:/spiralcraft/servlet/test/"
+  >
+  <name>spiralcraft.servlet.PublicLocator
+  </name>
+
+  <sequence>
+    <test:Assertion>
+      <name>standardLink is plain without secureOnly
+      </name>
+      <subjectX>[@st:LocatorFixture].@standardLink(0,0,"",false,false,80,"x")
+      </subjectX>
+      <testX>.equals("http://app.example.com/x")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>standardLink is secure with secureOnly, from a plain request
+      </name>
+      <subjectX>[@st:LocatorFixture].@standardLink(0,0,"",true,false,80,"x")
+      </subjectX>
+      <testX>.equals("https://app.example.com/x")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>standardLink is secure with secureOnly, from a secure request
+      </name>
+      <subjectX>[@st:LocatorFixture].@standardLink(0,0,"",true,true,443,"")
+      </subjectX>
+      <testX>.equals("https://app.example.com/")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>secureOnly keeps the secure port and the base path
+      </name>
+      <subjectX>[@st:LocatorFixture].@standardLink
+          (8080,8443,"ctx",true,false,8080,"x")
+      </subjectX>
+      <testX>.equals("https://app.example.com:8443/ctx/x")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a negative standard port still gives the secure link
+      </name>
+      <subjectX>[@st:LocatorFixture].@standardLink
+          (-1,8443,"",false,false,80,"x")
+      </subjectX>
+      <testX>.equals("https://app.example.com:8443/x")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>secureLink unchanged
+      </name>
+      <subjectX>[@st:LocatorFixture].@secureLink(false,"x")
+      </subjectX>
+      <testX>.equals("https://app.example.com/x")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

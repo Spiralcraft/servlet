@@ -1,0 +1,73 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:kt="class:/spiralcraft/servlet/kit/test/"
+  >
+  <name>spiralcraft.servlet.kit.SecurityHeaderModifier
+  </name>
+
+  <sequence>
+    <test:Assertion>
+      <name>no HSTS when hstsMaxAge is unset
+      </name>
+      <subjectX>[@kt:HeaderFixture].@hsts(-1,false,true,"")
+      </subjectX>
+      <testX>.isEmpty()
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>HSTS on a secure response
+      </name>
+      <subjectX>[@kt:HeaderFixture].@hsts(300,false,true,"")
+      </subjectX>
+      <testX>.equals("max-age=300")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>no HSTS on a plain response
+      </name>
+      <subjectX>[@kt:HeaderFixture].@hsts(300,false,false,"")
+      </subjectX>
+      <testX>.isEmpty()
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>includeSubDomains when set
+      </name>
+      <subjectX>[@kt:HeaderFixture].@hsts(300,true,true,"")
+      </subjectX>
+      <testX>.equals("max-age=300; includeSubDomains")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a header already on the response is kept
+      </name>
+      <subjectX>[@kt:HeaderFixture].@hsts(300,false,true,"max-age=99")
+      </subjectX>
+      <testX>.equals("max-age=99")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>max-age=0 is sent, to clear a browser's HSTS
+      </name>
+      <subjectX>[@kt:HeaderFixture].@hsts(0,false,true,"")
+      </subjectX>
+      <testX>.equals("max-age=0")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nosniff unchanged with HSTS, secure and plain
+      </name>
+      <subjectX>[@kt:HeaderFixture].@nosniff(true)
+        +"/"+[@kt:HeaderFixture].@nosniff(false)
+      </subjectX>
+      <testX>.equals("nosniff/nosniff")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>
