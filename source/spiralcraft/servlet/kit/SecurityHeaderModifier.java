@@ -53,6 +53,8 @@ public class SecurityHeaderModifier
   public static final String HDR_CONTENT_TYPE_OPTIONS
     ="X-Content-Type-Options";
   public static final String HDR_SEC_FETCH_DEST="Sec-Fetch-Dest";
+  public static final String HDR_STRICT_TRANSPORT_SECURITY
+    ="Strict-Transport-Security";
 
   /** The destinations that take a JavaScript MIME type */
   private static final Set<String> SCRIPT_DESTINATIONS
@@ -87,6 +89,9 @@ public class SecurityHeaderModifier
 
   private boolean nosniff=true;
   private boolean logNosniffMismatches;
+  private Integer hstsMaxAge;
+  private boolean hstsIncludeSubDomains;
+  private String hstsValue;
 
   public boolean isNosniff()
   { return nosniff;
@@ -110,11 +115,55 @@ public class SecurityHeaderModifier
   { this.logNosniffMismatches=logNosniffMismatches;
   }
 
+  public Integer getHstsMaxAge()
+  { return hstsMaxAge;
+  }
+
+  /**
+   * Send Strict-Transport-Security with this max-age, in seconds, on
+   *   secure responses. Default unset: no header.
+   */
+  public void setHstsMaxAge(Integer hstsMaxAge)
+  {
+    this.hstsMaxAge=hstsMaxAge;
+    buildHstsValue();
+  }
+
+  public boolean isHstsIncludeSubDomains()
+  { return hstsIncludeSubDomains;
+  }
+
+  /**
+   * Add includeSubDomains to Strict-Transport-Security. Default false.
+   */
+  public void setHstsIncludeSubDomains(boolean hstsIncludeSubDomains)
+  {
+    this.hstsIncludeSubDomains=hstsIncludeSubDomains;
+    buildHstsValue();
+  }
+
+  /** The header value, built when configured, not per response */
+  private void buildHstsValue()
+  {
+    hstsValue
+      =hstsMaxAge==null
+      ?null
+      :"max-age="+hstsMaxAge+(hstsIncludeSubDomains?"; includeSubDomains":"")
+      ;
+  }
+
   @Override
   public void modify(HttpServletRequest request,HttpServletResponse response)
   {
     if (nosniff && !response.containsHeader(HDR_CONTENT_TYPE_OPTIONS))
     { response.setHeader(HDR_CONTENT_TYPE_OPTIONS,"nosniff");
+    }
+    // Never over plain HTTP (RFC 6797 7.2)
+    if (hstsValue!=null
+        && request.isSecure()
+        && !response.containsHeader(HDR_STRICT_TRANSPORT_SECURITY)
+       )
+    { response.setHeader(HDR_STRICT_TRANSPORT_SECURITY,hstsValue);
     }
     if (logNosniffMismatches)
     { logNosniffMismatch(request,response);
