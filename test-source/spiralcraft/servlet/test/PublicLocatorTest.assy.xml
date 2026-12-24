@@ -5,6 +5,10 @@
   <name>spiralcraft.servlet.PublicLocator
   </name>
 
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
   <sequence>
     <test:Assertion>
       <name>standardLink is plain without secureOnly

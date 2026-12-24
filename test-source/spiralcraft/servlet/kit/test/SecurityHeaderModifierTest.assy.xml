@@ -5,6 +5,10 @@
   <name>spiralcraft.servlet.kit.SecurityHeaderModifier
   </name>
 
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
   <sequence>
     <test:Assertion>
       <name>no HSTS when hstsMaxAge is unset
