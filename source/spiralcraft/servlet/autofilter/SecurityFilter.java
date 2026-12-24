@@ -757,11 +757,16 @@ public class SecurityFilter
   {
     HttpCookie cookie=new HttpCookie(qualifiedCookieName,"");
     cookie.setHttpOnly(true);
+    // Delete it in the browser, not leave it empty
+    cookie.setMaxAge(0);
     if (cookieDomain!=null)
     { cookie.setDomain(cookieDomain);
     }
     if (cookiePath!=null)
     { cookie.setPath(cookiePath);
+    }
+    if (secureCookie)
+    { cookie.setSecure(true);
     }
     writeLoginCookie(cookie);
   }
