@@ -62,6 +62,8 @@
       <notes>
         <scm:Note>Added pre-commit response modifier for security policies
         </scm:Note>
+        <scm:Note>Added HSTS headers for secure-only client permanence
+        </scm:Note>
       </notes>
       
       <path>source/spiralcraft/servlet/kit
