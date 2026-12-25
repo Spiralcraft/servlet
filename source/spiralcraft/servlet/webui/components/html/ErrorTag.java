@@ -19,6 +19,9 @@ import java.io.IOException;
 import spiralcraft.app.Message;
 import spiralcraft.app.State;
 import spiralcraft.servlet.webui.ControlState;
+import spiralcraft.servlet.webui.ServiceContext;
+import spiralcraft.text.html.HtmlEncoder;
+import spiralcraft.text.xml.XmlEncoder;
 import spiralcraft.textgen.OutputContext;
 import spiralcraft.app.Dispatcher;
 import spiralcraft.app.MessageHandlerChain;
@@ -35,6 +38,8 @@ import spiralcraft.app.MessageHandlerChain;
 public class ErrorTag
     extends AbstractTag
 {
+  private static final XmlEncoder xmlEncoder=new XmlEncoder();
+
   { 
     tagPosition=-1;
     addStandardClass("sc-webui-error");
@@ -91,23 +96,23 @@ public class ErrorTag
       for (String string: errors)
       { 
         out.append("<span class=\"sc-webui-error-detail\">");
-        out.append(string);
+        out.append(HtmlEncoder.encode(string));
         out.append("</span>");
         out.append("<br/>");
       }
     }
-    if (state.getException()!=null)
+    if (state.getException()!=null && showExceptions(context))
     { 
       out.append("<!--\r\n");
 
       Throwable exception=state.getException();
       while (exception!=null)
       {
-        out.append(exception.toString());
+        xmlEncoder.encodeRaw(exception.toString(),out);
 
         for (StackTraceElement element : exception.getStackTrace())
         {
-          out.append(element.toString());
+          xmlEncoder.encodeRaw(element.toString(),out);
           out.append("\r\n");
         }
         exception=exception.getCause();
@@ -119,6 +124,14 @@ public class ErrorTag
     
   }
   
+  private boolean showExceptions(Dispatcher context)
+  {
+    return "true".equals
+      (((ServiceContext) context).getServletContext().getContext()
+        .getInitParameter("spiralcraft.servlet.showExceptions")
+      );
+  }
+
   @Override
   protected boolean shouldHandleMessage(Dispatcher context,Message message)
   { 

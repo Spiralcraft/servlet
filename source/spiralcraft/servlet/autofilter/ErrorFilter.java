@@ -18,15 +18,24 @@ import java.io.IOException;
 import java.io.PrintWriter;
 
 import javax.servlet.FilterChain;
+import javax.servlet.FilterConfig;
+import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
 import javax.servlet.http.HttpServletResponse;
 
+/**
+ * <p>Stands in for the filters of a container whose filter definitions did
+ *   not load, so its content is not served without them. The exception is
+ *   shown only when spiralcraft.servlet.showExceptions is "true".
+ * </p>
+ */
 public class ErrorFilter
     extends AutoFilter
 {
 
   private Throwable exception;
+  private boolean showExceptions;
   {
     setGlobal(true);
     setPattern("*");
@@ -37,6 +46,18 @@ public class ErrorFilter
   }
   
   @Override
+  public void init(FilterConfig config)
+    throws ServletException
+  {
+    super.init(config);
+    showExceptions
+      ="true".equals
+        (config.getServletContext().getInitParameter
+          ("spiralcraft.servlet.showExceptions")
+        );
+  }
+
+  @Override
   public void doFilter
     (ServletRequest request
     , ServletResponse response
@@ -45,6 +66,11 @@ public class ErrorFilter
     throws IOException
   {
     HttpServletResponse httpResponse=(HttpServletResponse) response;
+    if (!showExceptions)
+    {
+      httpResponse.sendError(500);
+      return;
+    }
     httpResponse.setStatus(501);
     
     PrintWriter printWriter=new PrintWriter(response.getWriter());

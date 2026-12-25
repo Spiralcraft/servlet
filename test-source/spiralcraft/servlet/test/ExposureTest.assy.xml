@@ -1,0 +1,175 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:st="class:/spiralcraft/servlet/test/"
+  >
+  <name>spiralcraft.servlet server files and exceptions
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <sequence>
+    <test:Assertion>
+      <name>a control file is not found
+      </name>
+      <subjectX>[@st:ExposureFixture].@hiddenStatus("/a/.control.xml")
+      </subjectX>
+      <testX>.==404
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a control file at the root is not found
+      </name>
+      <subjectX>[@st:ExposureFixture].@hiddenStatus("/.control.xml")
+      </subjectX>
+      <testX>.==404
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the errors of a control file are not found
+      </name>
+      <subjectX>[@st:ExposureFixture].@hiddenStatus("/a/.control.xml.err")
+      </subjectX>
+      <testX>.==404
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a git folder is not found
+      </name>
+      <subjectX>[@st:ExposureFixture].@hiddenStatus("/a/.git/config")
+      </subjectX>
+      <testX>.==404
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a git folder at the root is not found
+      </name>
+      <subjectX>[@st:ExposureFixture].@hiddenStatus("/.git/config")
+      </subjectX>
+      <testX>.==404
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a svn folder is not found
+      </name>
+      <subjectX>[@st:ExposureFixture].@hiddenStatus("/a/.svn/entries")
+      </subjectX>
+      <testX>.==404
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an ordinary file is not hidden
+      </name>
+      <subjectX>[@st:ExposureFixture].@hiddenStatus("/a/control.xml")
+      </subjectX>
+      <testX>.==0
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a certificate challenge is not hidden
+      </name>
+      <subjectX>[@st:ExposureFixture].@hiddenStatus("/.well-known/acme-challenge/x")
+      </subjectX>
+      <testX>.==0
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>with showExceptions on, a filter error is shown
+      </name>
+      <subjectX>[@st:ExposureFixture].@filterError("true")
+      </subjectX>
+      <testX>.equals("501 shown blocked")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>with showExceptions off, a filter error is a plain 500
+      </name>
+      <subjectX>[@st:ExposureFixture].@filterError("false")
+      </subjectX>
+      <testX>.equals("500 not shown blocked")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>with showExceptions not set, a filter error is a plain 500
+      </name>
+      <subjectX>[@st:ExposureFixture].@filterError("")
+      </subjectX>
+      <testX>.equals("500 not shown blocked")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>with showExceptions on, a form error has its trace
+      </name>
+      <subjectX>[@st:ExposureFixture].@formError("true")
+      </subjectX>
+      <testX>.equals("message trace")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>with showExceptions off, a form error has no trace
+      </name>
+      <subjectX>[@st:ExposureFixture].@formError("false")
+      </subjectX>
+      <testX>.equals("message no trace")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>with showExceptions not set, a form error has no trace
+      </name>
+      <subjectX>[@st:ExposureFixture].@formError("")
+      </subjectX>
+      <testX>.equals("message no trace")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>markup in a form error is shown as text
+      </name>
+      <subjectX>[@st:ExposureFixture].@errorText("a &lt;b&gt;typed&lt;/b&gt; &amp; more")
+      </subjectX>
+      <testX>.equals("a &amp;lt;b&amp;gt;typed&amp;lt;/b&amp;gt; &amp;amp; more")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an ordinary form error is unchanged
+      </name>
+      <subjectX>[@st:ExposureFixture].@errorText("Input required")
+      </subjectX>
+      <testX>.equals("Input required")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>markup in the trace of a form error is inert
+      </name>
+      <subjectX>[@st:ExposureFixture].@traceIsInert()
+      </subjectX>
+      <testX>.==true
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a form error of two lines shows as two
+      </name>
+      <subjectX>[@st:ExposureFixture].@linesAreKept()
+      </subjectX>
+      <testX>.==true
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

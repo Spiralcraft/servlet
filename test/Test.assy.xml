@@ -11,6 +11,9 @@
         <st:PublicLocatorTest
           xmlns:st="class:/spiralcraft/servlet/test/"
         />
+        <st:ExposureTest
+          xmlns:st="class:/spiralcraft/servlet/test/"
+        />
       </scenarios>
     </task:Sequence>
   </chain>

@@ -128,6 +128,7 @@ class FilterSet
     }
     catch (Throwable x)
     { 
+      log.log(Level.WARNING,"Error loading filters for "+path,x);
       
       Resource errorResource
         =containerResource.asContainer().getChild(controlFileName+".err");
@@ -373,11 +374,6 @@ class FilterSet
     { 
       log.log(Level.WARNING,"Controller.loadResource() failed",x);
       loadError(container,x);
-    }
-    catch (RuntimeException x)
-    { 
-      log.log(Level.WARNING,"Controller.loadResource() failed",x);
-      throw x;
     }
 
   }

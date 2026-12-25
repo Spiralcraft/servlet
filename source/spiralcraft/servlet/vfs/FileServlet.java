@@ -83,6 +83,8 @@ public class FileServlet
     =new PathPattern[] 
       {new PathPattern("**/.svn/")
       ,new PathPattern("**/CVS/")
+      ,new PathPattern("**/.git/")
+      ,new PathPattern("**/.control.xml*")
       };
   
   
