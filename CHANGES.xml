@@ -19,6 +19,30 @@
       <revision>-dev129
       </revision>
       <notes>
+        <scm:Note>Harden path and content treatment against encoding attacks
+        </scm:Note>
+      </notes>
+      
+      <path>source/spiralcraft/servlet/
+      </path>
+      
+      <resources>
+        <URI>autofilter/ErrorFilter.java
+        </URI>
+        <URI>autofilter/FilterSet.java
+        </URI>
+        <URI>vfs/FileServlet.java
+        </URI>
+        <URI>webui/components/html/ErrorTag.java
+        </URI>
+      </resources>
+      
+    </scm:Change>
+
+    <scm:Change>
+      <revision>-dev129
+      </revision>
+      <notes>
         <scm:Note>Adapt PublicLocator to secure-only contexts
         </scm:Note>
       </notes>
