@@ -171,5 +171,41 @@
       <testX>.==true
       </testX>
     </test:Assertion>
+
+    <test:Assertion>
+      <name>directories are listed by default
+      </name>
+      <subjectX>[@st:ExposureFixture].@listsWithParameter("")
+      </subjectX>
+      <testX>.==true
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an init parameter turns directory listings off
+      </name>
+      <subjectX>[@st:ExposureFixture].@listsWithParameter("false")
+      </subjectX>
+      <testX>.==false
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an init parameter turns directory listings on
+      </name>
+      <subjectX>[@st:ExposureFixture].@listsWithParameter("true")
+      </subjectX>
+      <testX>.==true
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a property turns directory listings off
+      </name>
+      <subjectX>[@st:ExposureFixture].@listsWithProperty()
+      </subjectX>
+      <testX>.==false
+      </testX>
+    </test:Assertion>
   </sequence>
 </test:TestGroup>

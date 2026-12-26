@@ -1,0 +1,6 @@
+<vfs:FileServlet
+  xmlns:vfs="class:/spiralcraft/servlet/vfs/"
+  >
+  <permitDirListing>false
+  </permitDirListing>
+</vfs:FileServlet>

@@ -18,7 +18,10 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.lang.reflect.Proxy;
+import java.net.URI;
+import java.util.Properties;
 
+import javax.servlet.Servlet;
 import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
@@ -28,9 +31,12 @@ import spiralcraft.app.Dispatcher;
 import spiralcraft.app.Message;
 import spiralcraft.app.MessageHandlerChain;
 import spiralcraft.app.State;
+import spiralcraft.data.persist.AbstractXmlObject;
+import spiralcraft.lang.BindException;
 import spiralcraft.servlet.autofilter.ErrorFilter;
 import spiralcraft.servlet.kit.ContextAdapter;
 import spiralcraft.servlet.kit.StandardFilterConfig;
+import spiralcraft.servlet.kit.StandardServletConfig;
 import spiralcraft.servlet.vfs.FileServlet;
 import spiralcraft.servlet.webui.ControlState;
 import spiralcraft.servlet.webui.ServiceContext;
@@ -69,6 +75,36 @@ public class ExposureFixture
     int[] status=new int[1];
     servlet.service(request(path),response(status,new StringWriter()));
     return status[0];
+  }
+
+  /**
+   * <p>Whether a FileServlet lists directories, with permitDirListing as an
+   *   init parameter, or with none when it is "".
+   * </p>
+   */
+  public static boolean listsWithParameter(String value)
+    throws ServletException
+  {
+    Properties params=new Properties();
+    if (!value.isEmpty())
+    { params.setProperty("permitDirListing",value);
+    }
+    FileServlet servlet=new FileServlet();
+    servlet.init(new StandardServletConfig("file",context(""),params));
+    return servlet.getPermitDirListing();
+  }
+
+  /**
+   * <p>Whether a FileServlet lists directories when its assembly says not to,
+   *   as the configuration of a web application does.
+   * </p>
+   */
+  public static boolean listsWithProperty()
+    throws BindException
+  {
+    return ((FileServlet) AbstractXmlObject.<Servlet>instantiate
+      (URI.create("class:/spiralcraft/servlet/test/UnlistedFileServlet"))
+        .get()).getPermitDirListing();
   }
 
   /**

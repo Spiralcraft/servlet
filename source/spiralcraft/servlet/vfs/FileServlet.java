@@ -102,6 +102,20 @@ public class FileServlet
   public void setDefaultCacheSeconds(int seconds)
   { this.defaultCacheSeconds=seconds;
   }
+
+  /**
+   * <p>Whether a request for a directory without a default file gets a
+   *   listing of its contents, which is the default. When false, it gets a
+   *   403. Can be set as an init parameter of the servlet too.
+   * </p>
+   */
+  public void setPermitDirListing(boolean permitDirListing)
+  { this._permitDirListing=permitDirListing;
+  }
+
+  public boolean getPermitDirListing()
+  { return _permitDirListing;
+  }
   
   public void setHiddenPaths(PathPattern[] hiddenPaths)
   {  this.hiddenPaths=hiddenPaths;
