@@ -21,6 +21,8 @@
       <notes>
         <scm:Note>Harden path and content treatment against encoding attacks
         </scm:Note>
+        <scm:Note>Turn off directory listings by default
+        </scm:Note>
       </notes>
       
       <path>source/spiralcraft/servlet/
