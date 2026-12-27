@@ -25,7 +25,6 @@ import java.util.Enumeration;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
-import java.net.URI;
 import java.nio.charset.Charset;
 import java.security.Principal;
 import java.text.DateFormat;
@@ -142,11 +141,24 @@ public abstract class AbstractHttpServletRequest
   { _context=context;
   }
 
+  /**
+   * <p>A path without a leading "/" is taken from the path of this request:
+   *   "header.html" is "/reports/2026/header.html" in the context when the
+   *   request is for "/reports/2026/summary".
+   * </p>
+   */
   @Override
   public RequestDispatcher getRequestDispatcher(String uri)
   { 
-    URI absoluteURI=URI.create(getContextPath()+getServletPath());
-    return _context.getRequestDispatcher(absoluteURI.resolve(uri).toString());
+    if (!uri.startsWith("/"))
+    {
+      String path=getServletPath();
+      if (getPathInfo()!=null)
+      { path+=getPathInfo();
+      }
+      uri=path.isEmpty()?"/"+uri:path.substring(0,path.lastIndexOf('/')+1)+uri;
+    }
+    return _context.getRequestDispatcher(uri);
   }
 
   @Override

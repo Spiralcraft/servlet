@@ -1,0 +1,68 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:kt="class:/spiralcraft/servlet/kit/test/"
+  >
+  <name>spiralcraft.servlet.kit.AbstractHttpServletRequest dispatcher paths
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Dots are resolved by the context -->
+  <sequence>
+    <test:Assertion>
+      <name>from a page to one beside it
+      </name>
+      <subjectX>[@kt:DispatchFixture].@asked("","/garden/tools.html","","header.html")
+      </subjectX>
+      <testX>.equals("/garden/header.html")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>from a path below a servlet
+      </name>
+      <subjectX>[@kt:DispatchFixture].@asked("","/reports","/2026/summary","header.html")
+      </subjectX>
+      <testX>.equals("/reports/2026/header.html")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>from the root of a context
+      </name>
+      <subjectX>[@kt:DispatchFixture].@asked("","","","header.html")
+      </subjectX>
+      <testX>.equals("/header.html")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the context path is left to the context
+      </name>
+      <subjectX>[@kt:DispatchFixture].@asked("/app","/reports","/2026/summary","header.html")
+      </subjectX>
+      <testX>.equals("/reports/2026/header.html")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an absolute path is passed on
+      </name>
+      <subjectX>[@kt:DispatchFixture].@asked("/app","/reports","/2026/summary","/garden/header.html")
+      </subjectX>
+      <testX>.equals("/garden/header.html")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a name with a space
+      </name>
+      <subjectX>[@kt:DispatchFixture].@asked("","/garden/tools.html","","page header.html")
+      </subjectX>
+      <testX>.equals("/garden/page header.html")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

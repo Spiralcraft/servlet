@@ -8,6 +8,9 @@
         <kt:SecurityHeaderModifierTest
           xmlns:kt="class:/spiralcraft/servlet/kit/test/"
         />
+        <kt:DispatchPathTest
+          xmlns:kt="class:/spiralcraft/servlet/kit/test/"
+        />
         <st:PublicLocatorTest
           xmlns:st="class:/spiralcraft/servlet/test/"
         />
