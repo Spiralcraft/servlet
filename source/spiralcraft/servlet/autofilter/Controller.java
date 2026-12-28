@@ -97,6 +97,7 @@ public class Controller
     =new PathTree<FilterSet>(null);
   
   private FilterConfig config;
+  private String contextPath="";
   private long lastUpdate;
   
   private Throwable throwable;
@@ -162,6 +163,9 @@ public class Controller
     // Run autoconfig here
     
     this.config=new StandardFilterConfig(null,config.getServletContext(),null);
+    if (config.getServletContext().getContextPath()!=null)
+    { contextPath=config.getServletContext().getContextPath();
+    }
     if ("true".equals(config.getInitParameter("debug")))
     { debug=true;
     }
@@ -300,7 +304,7 @@ public class Controller
   {
     InternalHttpServletRequest request
       =new InternalHttpServletRequest();
-    request.setRequestURI("/");
+    request.setRequestURI(contextPath+"/");
     
     HttpServletResponse response
       =new InternalHttpServletResponse();
@@ -461,7 +465,12 @@ public class Controller
     
       if (throwable==null)
       {
+        // The path of this filter's own context, since a global filter also
+        //   gets the requests of the contexts below it
         String pathString=request.getRequestURI();
+        if (pathString.startsWith(contextPath))
+        { pathString=pathString.substring(contextPath.length());
+        }
         
      
         Focus<?> lastFocus=null;
