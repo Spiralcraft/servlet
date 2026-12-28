@@ -20,7 +20,7 @@
       <notes>
         <scm:Note>Refactor path encoding to match servlet spec
         </scm:Note>
-        <scm:Note>Limit max form size
+        <scm:Note>Limit max form size and field count
         </scm:Note>
       </notes>
       

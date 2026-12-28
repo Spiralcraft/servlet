@@ -54,6 +54,7 @@ public class Request
       { 
         String content= StreamUtil.readString
             (hsr.getInputStream(), hsr.getContentLength(),StandardCharsets.UTF_8);
+        VariableMap.checkFieldCount(content,FormLimit.fieldsOf(hsr));
         post.parseEncodedForm(content);
       }
       return post;
@@ -62,6 +63,7 @@ public class Request
     {
       MultipartVariableMap map=new MultipartVariableMap();
       map.setMaxFormSize(FormLimit.of(hsr));
+      map.setMaxFormFields(FormLimit.fieldsOf(hsr));
       map.read
         (hsr.getInputStream(),hsr.getContentType(),hsr.getContentLength());
       post=map;

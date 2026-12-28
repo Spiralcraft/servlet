@@ -249,7 +249,9 @@ public class ServiceContext
             ,request.getContentLength()
             );
         // XXX Pass character encoding to VariableMap
-        this.post=VariableMap.fromUrlEncodedString(postString);
+        this.post
+          =VariableMap.fromUrlEncodedForm
+            (postString,FormLimit.fieldsOf(request));
       }
       else if (contentType.startsWith("multipart/form-data"))
       {
@@ -258,6 +260,7 @@ public class ServiceContext
         { map.setDefaultPartEncoding(request.getCharacterEncoding());
         }
         map.setMaxFormSize(FormLimit.of(request));
+        map.setMaxFormFields(FormLimit.fieldsOf(request));
         map.read
           (request.getInputStream()
           ,contentType

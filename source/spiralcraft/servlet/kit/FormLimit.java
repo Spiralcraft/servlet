@@ -17,14 +17,17 @@ package spiralcraft.servlet.kit;
 import javax.servlet.http.HttpServletRequest;
 
 /**
- * <p>The size of the values of a form that a site accepts, which a server
- *   gives to the readers of a multipart request in a request attribute, since
- *   only they can tell the values from the files.
+ * <p>The size of a form that a site accepts, and the number of its fields,
+ *   which a server gives to the readers of a form in request attributes, since
+ *   only they can tell the values of a multipart request from its files, and
+ *   count the fields.
  * </p>
  */
 public class FormLimit
 {
   public static final String ATTRIBUTE_NAME="spiralcraft.servlet.maxFormSize";
+  public static final String FIELDS_ATTRIBUTE_NAME
+    ="spiralcraft.servlet.maxFormFields";
 
   /**
    * <p>The limit of a request in bytes, or 0 if it has none
@@ -34,5 +37,16 @@ public class FormLimit
   {
     Object limit=request.getAttribute(ATTRIBUTE_NAME);
     return limit instanceof Long?(Long) limit:0;
+  }
+
+  /**
+   * <p>The most fields that a form in the request can have, or 0 if there is
+   *   no limit
+   * </p>
+   */
+  public static int fieldsOf(HttpServletRequest request)
+  {
+    Object limit=request.getAttribute(FIELDS_ATTRIBUTE_NAME);
+    return limit instanceof Integer?(Integer) limit:0;
   }
 }
