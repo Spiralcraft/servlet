@@ -159,7 +159,8 @@ public class PathContextFilter
       {
         codeSearchRoot=
           URIUtil.ensureTrailingSlash
-            (URI.create("context://code"+getPath().format('/'))
+            (URI.create
+              ("context://code"+RequestPath.encode(getPath().format('/')))
             );
       }
       resourceURI=codeSearchRoot.resolve("PathContext.assy.xml");
@@ -214,8 +215,10 @@ public class PathContextFilter
           URI altCodeSearchRoot
             =URIUtil.ensureTrailingSlash
               (parentContext.mapRelativePath
-                  (parentContext.getAbsolutePath().relativize(getPath())
-                  .format('/')
+                  (RequestPath.encode
+                    (parentContext.getAbsolutePath().relativize(getPath())
+                    .format('/')
+                    )
                   )
               );
           if (altCodeSearchRoot!=null)
