@@ -59,6 +59,16 @@ public class HttpServlet
   public static final String METHOD_TRACE="TRACE";
   public static final String METHOD_DELETE="DELETE";
 
+  private static final String[][] METHODS
+    ={{METHOD_GET,"doGet"}
+     ,{METHOD_HEAD,"doHead"}
+     ,{METHOD_POST,"doPost"}
+     ,{METHOD_PUT,"doPut"}
+     ,{METHOD_DELETE,"doDelete"}
+     ,{METHOD_OPTIONS,"doOptions"}
+     ,{METHOD_TRACE,"doTrace"}
+     };
+
   private ServletConfig config;
   protected Set<String> recognizedParameters;
   protected boolean autoConfigure;
@@ -170,7 +180,7 @@ public class HttpServlet
    */ 
   protected void doPut(HttpServletRequest request,HttpServletResponse response)
     throws ServletException,IOException
-  {
+  { sendMethodNotAllowed(response);
   }
 
   /**
@@ -206,7 +216,50 @@ public class HttpServlet
    */
   protected void doDelete(HttpServletRequest request,HttpServletResponse response)
     throws ServletException,IOException
+  { sendMethodNotAllowed(response);
+  }
+
+  /**
+   * <p>Answer a method that the servlet does not have with a 405, which lists
+   *   those it has: the "do" methods of its class and the classes it extends,
+   *   up to this one.
+   * </p>
+   */
+  protected void sendMethodNotAllowed(HttpServletResponse response)
+    throws IOException
   {
+    if (response.isCommitted())
+    { return;
+    }
+    StringBuilder allow=new StringBuilder();
+    for (String[] method:METHODS)
+    {
+      if (hasMethod(method[1]))
+      { allow.append(allow.length()>0?", ":"").append(method[0]);
+      }
+    }
+    response.setHeader("Allow",allow.toString());
+    response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
+  }
+
+  private boolean hasMethod(String name)
+  {
+    for (Class<?> type=getClass()
+        ;type!=HttpServlet.class
+        ;type=type.getSuperclass()
+        )
+    {
+      try
+      {
+        type.getDeclaredMethod
+          (name,HttpServletRequest.class,HttpServletResponse.class);
+        return true;
+      }
+      catch (NoSuchMethodException x)
+      { // In a class it extends, or not at all
+      }
+    }
+    return false;
   }
 
   protected void service
@@ -237,6 +290,9 @@ public class HttpServlet
     }
     else if (method==METHOD_DELETE)
     { doDelete(httpRequest,httpResponse);
+    }
+    else
+    { sendMethodNotAllowed(httpResponse);
     }
   
   }

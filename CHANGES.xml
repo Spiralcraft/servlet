@@ -27,6 +27,8 @@
         </scm:Note>
         <scm:Note>Ensure hidden files are hidden at all levels
         </scm:Note>
+        <scm:Note>Add stubs to support future uploads
+        </scm:Note>
       </notes>
       
       <path>source/spiralcraft/servlet

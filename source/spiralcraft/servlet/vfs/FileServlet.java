@@ -76,6 +76,7 @@ public class FileServlet
   
   private int _bufferSize=8192;
   private boolean _permitDirListing=true;
+  private boolean _permitPut=false;
   private String[] _defaultFiles={"index.html","index.htm","default.htm"};
   private SimpleDateFormat _fileDateFormat
     =new SimpleDateFormat("MM/dd/yyyy hh:mm:ss a");
@@ -118,6 +119,21 @@ public class FileServlet
   { return _permitDirListing;
   }
   
+  /**
+   * <p>Whether a PUT writes a file, which it does not by default. The servlet
+   *   does not ask who sends it, and a file can be a page that the server
+   *   runs, so a filter or a constraint has to guard the addresses it serves.
+   *   Can be set as an init parameter of the servlet too.
+   * </p>
+   */
+  public void setPermitPut(boolean permitPut)
+  { this._permitPut=permitPut;
+  }
+
+  public boolean getPermitPut()
+  { return _permitPut;
+  }
+
   public void setHiddenPaths(PathPattern[] hiddenPaths)
   {  this.hiddenPaths=hiddenPaths;
   }
@@ -355,13 +371,11 @@ public class FileServlet
           else if (request.getMethod().equals("HEAD"))
           { sendHead(request,response,defaultResource);
           }
-          else if (request.getMethod().equals("PUT"))
+          else if (_permitPut && request.getMethod().equals("PUT"))
           { putFile(request,response,defaultResource);
           }
           else
-          { 
-            // Method not allowed
-            response.sendError(405);
+          { sendMethodNotAllowed(response,_permitPut);
           }
         }
         else
@@ -375,9 +389,7 @@ public class FileServlet
             { sendHead(request,response,container);
             }
             else
-            { 
-              // Method not allowed
-              response.sendError(405);
+            { sendMethodNotAllowed(response,false);
             }
           }
           else
@@ -406,11 +418,11 @@ public class FileServlet
       else if (request.getMethod().equals("HEAD"))
       { sendHead(request,response,resource);
       }
-      else if (request.getMethod().equals("PUT"))
+      else if (_permitPut && request.getMethod().equals("PUT"))
       { putFile(request,response,resource);
       }
       else
-      { response.sendError(405);
+      { sendMethodNotAllowed(response,_permitPut);
       }
     }
   }
@@ -471,6 +483,13 @@ public class FileServlet
       }
     }
     return false;
+  }
+
+  private void sendMethodNotAllowed(HttpServletResponse response,boolean put)
+    throws IOException
+  {
+    response.setHeader("Allow",put?"GET, HEAD, PUT":"GET, HEAD");
+    response.sendError(405);
   }
 
   private void putFile
