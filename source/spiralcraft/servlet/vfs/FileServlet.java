@@ -219,7 +219,9 @@ public class FileServlet
       { log.fine("Checking pathContext "+pathContext.toString());
       }
       String pathContextRelativePath=pathContext.relativize(relativePath);
-      mappedResource=pathContext.resolveContent(pathContextRelativePath);
+      // The path is a name below this PathContext. Resolved as it is, one
+      //   that begins with a scheme or a "/" would leave it, as "file:/x" does
+      mappedResource=pathContext.resolveContent("./"+pathContextRelativePath);
       if (mappedResource!=null && mappedResource.exists())
       { return mappedResource;
       }
