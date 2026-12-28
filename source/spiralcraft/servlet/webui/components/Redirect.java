@@ -34,6 +34,7 @@ import spiralcraft.log.Level;
 import spiralcraft.servlet.webui.Control;
 import spiralcraft.servlet.webui.ServiceContext;
 import spiralcraft.text.html.URLDataEncoder;
+import spiralcraft.textgen.ElementRuntimeException;
 import spiralcraft.textgen.kit.RenderHandler;
 
 
@@ -74,7 +75,7 @@ public class Redirect
               { setupRedirect((ServiceContext) context);
               }
               catch (ServletException x)
-              { log.log(Level.WARNING,getLogPrefix(context),x);
+              { throw failed(context,x);
               }
                 
             }
@@ -152,6 +153,18 @@ public class Redirect
     return super.bindStandard(focus);
   }  
   
+
+  /**
+   * <p>A page can depend on the redirect to keep its content from being seen,
+   *   so when the redirect can not be made the request fails, and the page
+   *   does not go on.
+   * </p>
+   */
+  private RuntimeException failed(Dispatcher context,ServletException x)
+  {
+    log.log(Level.WARNING,getLogPrefix(context)+": Redirect failed",x);
+    return new ElementRuntimeException(this,x);
+  }
 
   private void setupRedirect(ServiceContext context)
     throws ServletException
@@ -309,7 +322,7 @@ public class Redirect
       { setupRedirect(context);
       }
       catch (ServletException x)
-      { log.log(Level.WARNING,getLogPrefix(context),x);
+      { throw failed(context,x);
       }
     }
    
