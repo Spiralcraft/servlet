@@ -59,6 +59,14 @@ public class RootCall
 
   }
   
+  /**
+   * <p>Release what the request holds, once the reply is written
+   * </p>
+   */
+  void release()
+  { request.release();
+  }
+
   public void respond(int statusCode,String message)
   { 
     response.setText(message);

@@ -14,6 +14,7 @@
     </date>
 
     <detail>
+
     <scm:Change>
       <revision>-dev130
       </revision>
@@ -21,6 +22,8 @@
         <scm:Note>Refactor path encoding to match servlet spec
         </scm:Note>
         <scm:Note>Limit max form size and field count
+        </scm:Note>
+        <scm:Note>Clean up RPC file uploads
         </scm:Note>
       </notes>
       

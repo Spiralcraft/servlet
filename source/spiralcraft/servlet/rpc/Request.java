@@ -75,6 +75,18 @@ public class Request
     
   }
   
+  /**
+   * <p>Delete the temporary files of an upload, at the end of the call. A
+   *   handler which needs one for longer moves or copies it.
+   * </p>
+   */
+  void release()
+  {
+    if (post instanceof MultipartVariableMap)
+    { post.clear();
+    }
+  }
+
   public Resource getContent()
     throws IOException
   { 

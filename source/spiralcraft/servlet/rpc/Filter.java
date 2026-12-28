@@ -218,6 +218,7 @@ public class Filter
     HttpServletResponse httpResponse=(HttpServletResponse) response;
     boolean pushed=false;
     boolean httpPushed=false;
+    RootCall call=null;
     
     try
     {
@@ -262,7 +263,7 @@ public class Filter
       }
       
       PathContext pc=pathContext.get();
-      RootCall call=new RootCall(httpRequest,pc.getPathInfo());
+      call=new RootCall(httpRequest,pc.getPathInfo());
       if (debug)
       { log.fine("PathContext.getPathInfo(): "+pc.getPathInfo());
       }
@@ -409,6 +410,9 @@ public class Filter
       }
       if (httpFocus!=null && httpPushed)
       { httpFocus.pop();
+      }
+      if (call!=null)
+      { call.release();
       }
       
     }
