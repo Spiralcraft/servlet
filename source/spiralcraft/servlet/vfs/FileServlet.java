@@ -278,12 +278,6 @@ public class FileServlet
     { log.debug("Servicing request for "+request.getRequestURI());
     }
     
-    if (hidden(request.getServletPath()))
-    {
-      send404(request,response);
-      return;
-    }
-    
     String contextPath=getContextRelativePath(request);
     
     if (contextPath==null)
@@ -303,6 +297,13 @@ public class FileServlet
     if (!contextPath.startsWith("/"))
     { 
       log.warning("Illegal path "+request.getRequestURI());
+      send404(request,response);
+      return;
+    }
+
+    // The path which finds the file, whatever part of it is the servlet's
+    if (hidden(contextPath))
+    {
       send404(request,response);
       return;
     }

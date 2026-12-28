@@ -72,6 +72,8 @@ public class ExposureFixture
     if (!hidden)
     { return 0;
     }
+    servlet.init
+      (new StandardServletConfig("file",context(""),new Properties()));
     int[] status=new int[1];
     servlet.service(request(path),response(status,new StringWriter()));
     return status[0];

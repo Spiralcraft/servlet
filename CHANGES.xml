@@ -25,6 +25,8 @@
         </scm:Note>
         <scm:Note>Clean up RPC file uploads
         </scm:Note>
+        <scm:Note>Ensure hidden files are hidden at all levels
+        </scm:Note>
       </notes>
       
       <path>source/spiralcraft/servlet
