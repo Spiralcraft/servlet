@@ -26,6 +26,7 @@ import java.util.List;
 import spiralcraft.app.StateFrame;
 import spiralcraft.servlet.PublicLocator;
 import spiralcraft.servlet.kit.ContextAdapter;
+import spiralcraft.servlet.kit.FormLimit;
 import spiralcraft.servlet.webui.kit.PortSession;
 import spiralcraft.text.html.URLDataEncoder;
 import spiralcraft.textgen.EventContext;
@@ -256,6 +257,7 @@ public class ServiceContext
         if (request.getCharacterEncoding()!=null)
         { map.setDefaultPartEncoding(request.getCharacterEncoding());
         }
+        map.setMaxFormSize(FormLimit.of(request));
         map.read
           (request.getInputStream()
           ,contentType

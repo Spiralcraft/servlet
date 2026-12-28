@@ -20,6 +20,8 @@
       <notes>
         <scm:Note>Refactor path encoding to match servlet spec
         </scm:Note>
+        <scm:Note>Limit max form size
+        </scm:Note>
       </notes>
       
       <path>source/spiralcraft/servlet

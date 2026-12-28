@@ -11,6 +11,7 @@ import javax.servlet.http.HttpSession;
 
 import spiralcraft.net.http.MultipartVariableMap;
 import spiralcraft.net.http.VariableMap;
+import spiralcraft.servlet.kit.FormLimit;
 import spiralcraft.vfs.Resource;
 import spiralcraft.vfs.StreamUtil;
 import spiralcraft.vfs.util.ByteArrayResource;
@@ -59,7 +60,11 @@ public class Request
     }
     else if (mainContentType.startsWith("multipart/form-data"))
     {
-      post = new MultipartVariableMap(hsr.getInputStream(),hsr.getContentType(),hsr.getContentLength());
+      MultipartVariableMap map=new MultipartVariableMap();
+      map.setMaxFormSize(FormLimit.of(hsr));
+      map.read
+        (hsr.getInputStream(),hsr.getContentType(),hsr.getContentLength());
+      post=map;
       return post;
     }
     else
