@@ -19,6 +19,19 @@
       <revision>-dev129
       </revision>
       <notes>
+        <scm:Note>Failed redirect throws exception
+        </scm:Note>
+      </notes>
+      
+      <path>source/spiralcraft/servlet/webui/components/Redirect.java
+      </path>
+      
+    </scm:Change>
+
+    <scm:Change>
+      <revision>-dev129
+      </revision>
+      <notes>
         <scm:Note>Harden path and content treatment against encoding attacks
         </scm:Note>
         <scm:Note>Turn off directory listings by default
