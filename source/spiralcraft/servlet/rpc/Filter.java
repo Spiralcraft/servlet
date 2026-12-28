@@ -362,7 +362,7 @@ public class Filter
           call.response.status=404;
           call.response.setText
             ("404 Not Found. Could not resolve path "
-             +pathContext.get().getPathInfo()
+             +httpRequest.getRequestURI()
              );
         }
         

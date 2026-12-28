@@ -110,7 +110,7 @@ public class UIFilter<Tcontext>
       try
       {
         if (!uri.isAbsolute())
-        { resource=contextAdapter.getResource(sourceLoc);
+        { resource=contextAdapter.getResource(uri.getPath());
         }
         else
         { resource=Resolver.getInstance().resolve(uri);

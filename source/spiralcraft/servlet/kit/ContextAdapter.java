@@ -36,7 +36,8 @@ public class ContextAdapter
   
   /**
    * Return the path within the servlet context of the request. Effectively
-   *   concatenates the servletPath+pathInfo
+   *   concatenates the servletPath+pathInfo, in the form to match (see
+   *   RequestPath).
    */
   public String getRelativePath(HttpServletRequest request)
   { 
@@ -47,13 +48,15 @@ public class ContextAdapter
     if (pathInfo!=null)
     { combinedPath=servletPath+pathInfo;
     }
-    return combinedPath;
+    return RequestPath.match(combinedPath);
   }
 
   /**
    * <p>Return a spiralcraft.vfs.Resource that provides access to a
    *   resource relative to the ServletContext, whether it exists or not.
    * </p>
+   *
+   * @param contextRelativePath A decoded path, not a URI
    */
   public Resource getResource(String contextRelativePath)
     throws ServletException,UnresolvableURIException
@@ -73,7 +76,9 @@ public class ContextAdapter
     { 
       // context.log("Resolving "+contextRelativePath+" in "+rootURI);
       return Resolver.getInstance().resolve
-        (URIUtil.addPathSegment(rootURI,contextRelativePath.substring(1)));
+        (URIUtil.addPathSegment
+          (rootURI,RequestPath.encode(contextRelativePath.substring(1)))
+        );
     }
     
     // Fallback case: Use getResource()

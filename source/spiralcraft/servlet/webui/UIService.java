@@ -39,6 +39,7 @@ import spiralcraft.servlet.autofilter.PathContextFilter;
 import spiralcraft.servlet.autofilter.spi.FocusFilter;
 import spiralcraft.servlet.kit.ContextAdapter;
 import spiralcraft.servlet.kit.HttpFocus;
+import spiralcraft.servlet.kit.RequestPath;
 import spiralcraft.servlet.kit.UIResourceMapping;
 import spiralcraft.servlet.webui.kit.PortSession;
 import spiralcraft.servlet.webui.kit.UISequencer;
@@ -242,7 +243,8 @@ public class UIService
       resource=
         UIResourceMapping.forResource
           (relativePath
-          ,Package.findResource("context://code"+relativeResourcePath)
+          ,Package.findResource
+            ("context://code"+RequestPath.encode(relativeResourcePath))
           );
     }
 
@@ -266,7 +268,8 @@ public class UIService
           resource=
             UIResourceMapping.forResource
               (relativePath
-              ,pathContext.resolveCode(pathContextRelativePath)
+              ,pathContext.resolveCode
+                (RequestPath.reference(pathContextRelativePath))
               );
           if (logLevel.isDebug())
           { 
@@ -441,7 +444,8 @@ public class UIService
         
         // Set the URI per-reuqest because the data components in the URI may
         //   change
-        localSession.setLocalURI(request.getRequestURI());
+        localSession.setLocalURI
+          (RequestPath.link(request.getRequestURI()));
 
 
         ProfilerAgent profilerAgent=
@@ -510,7 +514,7 @@ public class UIService
         serviceContext.setResponse(response);
 
         localSession.setLocalURI
-        (request.getRequestURI()
+        (RequestPath.link(request.getRequestURI())
         );
         sequencer.service(serviceContext,component,localSession,true);
 

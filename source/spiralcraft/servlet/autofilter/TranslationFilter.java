@@ -32,6 +32,7 @@ import javax.servlet.http.HttpServletResponse;
 import spiralcraft.log.Level;
 import spiralcraft.net.http.Headers;
 import spiralcraft.net.http.RangeHeader;
+import spiralcraft.servlet.kit.RequestPath;
 import spiralcraft.time.Clock;
 import spiralcraft.util.Path;
 
@@ -162,7 +163,8 @@ public class TranslationFilter
       log.fine("CodeBase "+pathContext.getEffectiveCodeBaseURI());
     }
     
-    Resource targetResource=pathContext.resolveCode(pathContext.getPathInfo());
+    String targetPath=RequestPath.reference(pathContext.getPathInfo());
+    Resource targetResource=pathContext.resolveCode(targetPath);
     if (debug)
     { log.fine("Target="+targetResource);
     }
@@ -176,7 +178,7 @@ public class TranslationFilter
     { 
       Resource translation=findTranslation
         (URI.create(requestURL)
-        ,pathContext.getEffectiveCodeBaseURI().resolve(pathContext.getPathInfo())
+        ,pathContext.getEffectiveCodeBaseURI().resolve(targetPath)
         );
       if (translation!=null)
       { 

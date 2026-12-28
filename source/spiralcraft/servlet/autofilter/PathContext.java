@@ -29,6 +29,7 @@ import spiralcraft.lang.Channel;
 import spiralcraft.lang.Focus;
 import spiralcraft.lang.util.LangUtil;
 import spiralcraft.log.Level;
+import spiralcraft.servlet.kit.RequestPath;
 import spiralcraft.servlet.kit.UIResourceMapping;
 import spiralcraft.util.ArrayUtil;
 import spiralcraft.util.string.StringUtil;
@@ -147,10 +148,13 @@ public class PathContext
   public String getPathInfo()
   { 
     HttpServletRequest request=requestChannel.get();
+    String path
+      =request.getServletPath()
+        +(request.getPathInfo()!=null?request.getPathInfo():"");
+    // An empty segment after this PathContext's own path is a part of the
+    //   path info, and one within it is not
     return relativize
-      (request.getServletPath()
-        +(request.getPathInfo()!=null?request.getPathInfo():"")
-      );
+      (path.startsWith(getAbsolutePathString())?path:RequestPath.match(path));
   }
   
   /**
@@ -320,12 +324,14 @@ public class PathContext
       
 
       UIResourceMapping resource;
-      if (mapWebUIResources && validRelativeURI(nextPathInfo))
+      if (mapWebUIResources
+          && validRelativeURI(RequestPath.encode(nextPathInfo))
+         )
       {
         resource
           =UIResourceMapping.forResource
             (getAbsolutePathString()+nextPathInfo
-            ,this.resolveCode(nextPathInfo+".webui")
+            ,this.resolveCode(RequestPath.reference(nextPathInfo+".webui"))
             );
         if (resource!=null)
         { return resource;

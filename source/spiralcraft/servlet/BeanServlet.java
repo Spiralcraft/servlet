@@ -76,7 +76,7 @@ public class BeanServlet
       if (!resourceURI.isAbsolute())
       { 
         try
-        { resourceURI=getResource(resourceURI.toString()).getURI();
+        { resourceURI=getResource(resourceURI.getPath()).getURI();
         }
         catch (UnresolvableURIException x)
         { throw new ServletException("Unresolvable URI ["+value+"]",x);

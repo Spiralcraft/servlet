@@ -29,6 +29,7 @@ import java.io.FileNotFoundException;
 import spiralcraft.log.Level;
 
 
+import spiralcraft.servlet.kit.RequestPath;
 import spiralcraft.time.Clock;
 import spiralcraft.util.ArrayUtil;
 import spiralcraft.util.Path;
@@ -150,7 +151,7 @@ public class FileServlet
     
     URI contextURI;
     try
-    { contextURI=new URI("context:"+relativePath);
+    { contextURI=new URI("context:"+RequestPath.encode(relativePath));
     }
     catch (URISyntaxException x)
     { 
@@ -200,7 +201,8 @@ public class FileServlet
       catch (ServletException x)
       { 
         if (debugLevel.isInfo())
-        { log.info("Non-fatal Exception resolving "+relativePath+": "+x);
+        { log.info
+            ("Non-fatal Exception resolving "+request.getRequestURI()+": "+x);
         }
       }
     }
@@ -219,9 +221,9 @@ public class FileServlet
       { log.fine("Checking pathContext "+pathContext.toString());
       }
       String pathContextRelativePath=pathContext.relativize(relativePath);
-      // The path is a name below this PathContext. Resolved as it is, one
-      //   that begins with a scheme or a "/" would leave it, as "file:/x" does
-      mappedResource=pathContext.resolveContent("./"+pathContextRelativePath);
+      mappedResource
+        =pathContext.resolveContent
+          (RequestPath.reference(pathContextRelativePath));
       if (mappedResource!=null && mappedResource.exists())
       { return mappedResource;
       }
@@ -300,7 +302,7 @@ public class FileServlet
     
     if (!contextPath.startsWith("/"))
     { 
-      log.warning("Illegal path "+contextPath);
+      log.warning("Illegal path "+request.getRequestURI());
       send404(request,response);
       return;
     }
@@ -312,7 +314,8 @@ public class FileServlet
     }
     catch (UnresolvableURIException x)
     { 
-      log.log(Level.WARNING,"Invalid URI syntax "+contextPath,x);
+      log.log
+        (Level.WARNING,"Invalid URI syntax "+request.getRequestURI(),x);
       send400(request,response);
       return;
     }
@@ -790,7 +793,9 @@ public class FileServlet
     }
 
     String host=request.getHeader("Host");
-    String uri=request.getRequestURI();
+    String uri
+      =request.getContextPath()
+        +RequestPath.encode(getContextRelativePath(request));
     if (!uri.endsWith("/"))
     { uri=uri.concat("/");
     }

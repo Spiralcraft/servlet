@@ -1,0 +1,383 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:kit="class:/spiralcraft/servlet/kit/"
+  >
+  <name>spiralcraft.servlet.kit forms of the path of a request
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <sequence>
+    <test:Assertion>
+      <name>decode /admin/users
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("/admin/users")
+      </subjectX>
+      <testX>.equals("/admin/users")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode /%61dmin/users
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("/%61dmin/users")
+      </subjectX>
+      <testX>.equals("/admin/users")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode /%7Emike
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("/%7Emike")
+      </subjectX>
+      <testX>.equals("/~mike")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode /my%20files/x
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("/my%20files/x")
+      </subjectX>
+      <testX>.equals("/my files/x")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode /a/./b/.
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("/a/./b/.")
+      </subjectX>
+      <testX>.equals("/a/b/")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode /a/../b
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("/a/../b")
+      </subjectX>
+      <testX>.equals("/b")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode /a/b/..
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("/a/b/..")
+      </subjectX>
+      <testX>.equals("/a/")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode /../b
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("/../b")
+      </subjectX>
+      <testX>.equals("/b")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode /a/%2e%2E/b
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("/a/%2e%2E/b")
+      </subjectX>
+      <testX>.equals("/b")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode /a/.%2e/b
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("/a/.%2e/b")
+      </subjectX>
+      <testX>.equals("/b")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode /a/..b/c..
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("/a/..b/c..")
+      </subjectX>
+      <testX>.equals("/a/..b/c..")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode /a//b
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("/a//b")
+      </subjectX>
+      <testX>.equals("/a//b")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode /a%2Fb
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("/a%2Fb")
+      </subjectX>
+      <testX>.equals("/a/b")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode /a%2F..%2Fb
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("/a%2F..%2Fb")
+      </subjectX>
+      <testX>.equals("/b")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode /a%2F%2F..%2F..%2F..%2Fb
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("/a%2F%2F..%2F..%2F..%2Fb")
+      </subjectX>
+      <testX>.equals("/b")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode /x%252Fy
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("/x%252Fy")
+      </subjectX>
+      <testX>.equals("/x%2Fy")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode /a%3Fb
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("/a%3Fb")
+      </subjectX>
+      <testX>.equals("/a?b")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode /a%zz
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("/a%zz")
+      </subjectX>
+      <testX>.==null
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode /a%2
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("/a%2")
+      </subjectX>
+      <testX>.==null
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode /a%
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("/a%")
+      </subjectX>
+      <testX>.==null
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode *
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("*")
+      </subjectX>
+      <testX>.equals("*")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode ../a
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("../a")
+      </subjectX>
+      <testX>.equals("a")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode /caf%C3%A9
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("/caf%C3%A9")
+      </subjectX>
+      <testX>.equals("/caf&#233;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>decode /%C0%AF..
+      </name>
+      <subjectX>[@kit:RequestPath].@decode("/%C0%AF..")
+      </subjectX>
+      <testX>.equals("/&#65533;&#65533;..")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>match /a/b
+      </name>
+      <subjectX>[@kit:RequestPath].@match("/a/b")
+      </subjectX>
+      <testX>.equals("/a/b")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>match //a/b
+      </name>
+      <subjectX>[@kit:RequestPath].@match("//a/b")
+      </subjectX>
+      <testX>.equals("/a/b")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>match /a///b//
+      </name>
+      <subjectX>[@kit:RequestPath].@match("/a///b//")
+      </subjectX>
+      <testX>.equals("/a/b/")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>match
+      </name>
+      <subjectX>[@kit:RequestPath].@match("")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>encode /a b
+      </name>
+      <subjectX>[@kit:RequestPath].@encode("/a b")
+      </subjectX>
+      <testX>.equals("/a%20b")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>encode /a%2Fb
+      </name>
+      <subjectX>[@kit:RequestPath].@encode("/a%2Fb")
+      </subjectX>
+      <testX>.equals("/a%252Fb")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>encode /a?b#c
+      </name>
+      <subjectX>[@kit:RequestPath].@encode("/a?b#c")
+      </subjectX>
+      <testX>.equals("/a%3Fb%23c")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>encode /caf&#233;
+      </name>
+      <subjectX>[@kit:RequestPath].@encode("/caf&#233;")
+      </subjectX>
+      <testX>.equals("/caf%C3%A9")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>encode /a:b@c;d=e
+      </name>
+      <subjectX>[@kit:RequestPath].@encode("/a:b@c;d=e")
+      </subjectX>
+      <testX>.equals("/a:b@c;d=e")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>reference file:/x
+      </name>
+      <subjectX>[@kit:RequestPath].@reference("file:/x")
+      </subjectX>
+      <testX>.equals("./file:/x")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>reference /x
+      </name>
+      <subjectX>[@kit:RequestPath].@reference("/x")
+      </subjectX>
+      <testX>.equals(".//x")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>reference a b
+      </name>
+      <subjectX>[@kit:RequestPath].@reference("a b")
+      </subjectX>
+      <testX>.equals("./a%20b")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>link /a//b%2Fc
+      </name>
+      <subjectX>[@kit:RequestPath].@link("/a//b%2Fc")
+      </subjectX>
+      <testX>.equals("/a//b%2Fc")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>link //elsewhere.test/..
+      </name>
+      <subjectX>[@kit:RequestPath].@link("//elsewhere.test/..")
+      </subjectX>
+      <testX>.equals("/elsewhere.test/..")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>link ///x
+      </name>
+      <subjectX>[@kit:RequestPath].@link("///x")
+      </subjectX>
+      <testX>.equals("/x")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>link //
+      </name>
+      <subjectX>[@kit:RequestPath].@link("//")
+      </subjectX>
+      <testX>.equals("/")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>link /
+      </name>
+      <subjectX>[@kit:RequestPath].@link("/")
+      </subjectX>
+      <testX>.equals("/")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

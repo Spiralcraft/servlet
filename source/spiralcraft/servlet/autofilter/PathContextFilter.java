@@ -34,6 +34,7 @@ import spiralcraft.lang.spi.SimpleChannel;
 import spiralcraft.lang.util.LangUtil;
 import spiralcraft.log.Level;
 import spiralcraft.servlet.autofilter.spi.FocusFilter;
+import spiralcraft.servlet.kit.RequestPath;
 import spiralcraft.servlet.util.LinkedFilterChain;
 import spiralcraft.util.URIUtil;
 import spiralcraft.vfs.Resource;
@@ -399,6 +400,7 @@ public class PathContextFilter
       String redirectPath=context.getCanonicalRedirectPath(requestPath);
       if (redirectPath!=null)
       { 
+        redirectPath=RequestPath.encode(redirectPath);
         if (request.getQueryString()!=null)
         { redirectPath=redirectPath+"?"+request.getQueryString();
         }

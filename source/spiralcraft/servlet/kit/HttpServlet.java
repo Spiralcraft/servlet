@@ -295,7 +295,7 @@ public class HttpServlet
     throws IOException
   {
     StringBuilder buf=new StringBuilder();
-    buf.append(request.getRequestURI());
+    buf.append(RequestPath.link(request.getRequestURI()));
     buf.append("/");
     if (request.getQueryString()!=null)
     { 

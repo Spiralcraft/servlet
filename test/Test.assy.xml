@@ -11,6 +11,9 @@
         <kt:DispatchPathTest
           xmlns:kt="class:/spiralcraft/servlet/kit/test/"
         />
+        <kt:RequestPathTest
+          xmlns:kt="class:/spiralcraft/servlet/kit/test/"
+        />
         <st:PublicLocatorTest
           xmlns:st="class:/spiralcraft/servlet/test/"
         />

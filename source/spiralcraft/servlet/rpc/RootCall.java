@@ -20,12 +20,18 @@ public class RootCall
     this.request=new Request(request);
     this.response=new Response();
     this.pathInfo=pathInfo;
-    int query=pathInfo.indexOf('?');
-    if (query<0)
+    // A dispatched request can have its query in its URI and path info. A
+    //   decoded "?" is a part of a name.
+    String uri=request.getRequestURI();
+    int query=uri==null?-1:uri.indexOf('?');
+    if (query<0 || !pathInfo.endsWith(uri.substring(query)))
     { nextPath=new Path(pathInfo);
     }
     else
-    { nextPath=new Path(pathInfo.substring(0,query));
+    {
+      nextPath
+        =new Path
+          (pathInfo.substring(0,pathInfo.length()-(uri.length()-query)));
     }
   }
   

@@ -41,6 +41,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import spiralcraft.servlet.autofilter.spi.FocusFilter;
+import spiralcraft.servlet.kit.ContextAdapter;
 import spiralcraft.servlet.kit.InternalHttpServletRequest;
 import spiralcraft.servlet.kit.InternalHttpServletResponse;
 import spiralcraft.servlet.kit.StandardFilterConfig;
@@ -98,6 +99,7 @@ public class Controller
   
   private FilterConfig config;
   private String contextPath="";
+  private ContextAdapter contextAdapter;
   private long lastUpdate;
   
   private Throwable throwable;
@@ -163,6 +165,7 @@ public class Controller
     // Run autoconfig here
     
     this.config=new StandardFilterConfig(null,config.getServletContext(),null);
+    contextAdapter=new ContextAdapter(config.getServletContext());
     if (config.getServletContext().getContextPath()!=null)
     { contextPath=config.getServletContext().getContextPath();
     }
@@ -465,11 +468,14 @@ public class Controller
     
       if (throwable==null)
       {
-        // The path of this filter's own context, since a global filter also
-        //   gets the requests of the contexts below it
-        String pathString=request.getRequestURI();
-        if (pathString.startsWith(contextPath))
-        { pathString=pathString.substring(contextPath.length());
+        String pathString=contextAdapter.getRelativePath(request);
+        // A global filter also gets the requests of the contexts below its
+        //   own, whose paths go on from here
+        String requestContext=request.getContextPath();
+        if (requestContext!=null && requestContext.startsWith(contextPath))
+        {
+          pathString
+            =requestContext.substring(contextPath.length())+pathString;
         }
         
      
