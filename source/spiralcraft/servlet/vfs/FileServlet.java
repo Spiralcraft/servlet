@@ -30,6 +30,7 @@ import spiralcraft.log.Level;
 
 
 import spiralcraft.servlet.kit.RequestPath;
+import spiralcraft.text.html.HtmlEncoder;
 import spiralcraft.time.Clock;
 import spiralcraft.util.ArrayUtil;
 import spiralcraft.util.Path;
@@ -50,6 +51,7 @@ import java.text.SimpleDateFormat;
 import java.io.File;
 //import java.io.FilenameFilter;
 
+import java.util.Arrays;
 import java.util.Date;
 
 import java.io.OutputStream;
@@ -81,6 +83,7 @@ public class FileServlet
   private SimpleDateFormat _fileDateFormat
     =new SimpleDateFormat("MM/dd/yyyy hh:mm:ss a");
   private int defaultCacheSeconds;
+  private String[] visibleDotFiles={".well-known"};
   private PathPattern[] hiddenPaths
     =new PathPattern[] 
       {new PathPattern("**/.svn/")
@@ -132,6 +135,20 @@ public class FileServlet
 
   public boolean getPermitPut()
   { return _permitPut;
+  }
+
+  /**
+   * <p>The names that start with a dot and are served all the same, which is
+   *   ".well-known" by default. Any other file or folder whose name starts
+   *   with a dot is hidden, with all that is in it.
+   * </p>
+   */
+  public void setVisibleDotFiles(String[] visibleDotFiles)
+  { this.visibleDotFiles=visibleDotFiles;
+  }
+
+  public String[] getVisibleDotFiles()
+  { return visibleDotFiles;
   }
 
   public void setHiddenPaths(PathPattern[] hiddenPaths)
@@ -473,6 +490,16 @@ public class FileServlet
     { return false;
     }
     Path path=new Path(pathString,'/');
+    for (String name:path)
+    {
+      if (name.startsWith(".")
+          && (visibleDotFiles==null
+              || !Arrays.asList(visibleDotFiles).contains(name)
+             )
+         )
+      { return true;
+      }
+    }
     if (hiddenPaths!=null)
     {
       for (PathPattern pattern:hiddenPaths)
@@ -812,6 +839,7 @@ public class FileServlet
     { log.log(Level.DEBUG,"Listing "+container.getURI());
     }
 
+    String folder=getContextRelativePath(request)+"/";
     String host=request.getHeader("Host");
     String uri
       =request.getContextPath()
@@ -869,7 +897,7 @@ public class FileServlet
       for (int i=0;i<dirs.length;i++)
       { 
         Resource subdir=dirs[i];
-        if (!hidden(subdir.getURI().getPath()))
+        if (!hidden(folder+subdir.getLocalName()))
         {
           String dirname=dirs[i].getLocalName();
           
@@ -886,9 +914,9 @@ public class FileServlet
           out.append(request.getScheme()+"://");
           out.append(host);
           out.append(uri);
-          out.append(dirname);
+          out.append(HtmlEncoder.encode(RequestPath.encode(dirname)));
           out.append("/\">");
-          out.append(dirname);
+          out.append(HtmlEncoder.encode(dirname));
           out.append("/</A>");
           out.append("</TT></TD>");
           out.append("</TR>\r\n");
@@ -912,7 +940,7 @@ public class FileServlet
       for (int i=0;i<files.length;i++)
       { 
         Resource file=files[i];
-        if (!hidden(file.getURI().getPath()))
+        if (!hidden(folder+file.getLocalName()))
         {
           String fileName=file.getLocalName();
           out.append("<TR>");
@@ -930,9 +958,9 @@ public class FileServlet
           out.append(request.getScheme()+"://");
           out.append(host);
           out.append(uri);
-          out.append(fileName);
+          out.append(HtmlEncoder.encode(RequestPath.encode(fileName)));
           out.append("\">");
-          out.append(fileName);
+          out.append(HtmlEncoder.encode(fileName));
           out.append("</A>");
           out.append("</TT></TD>");
           out.append("</TR>\r\n");

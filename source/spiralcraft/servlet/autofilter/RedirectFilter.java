@@ -69,7 +69,7 @@ public class RedirectFilter
     this.targetScheme=uri.getScheme();
     this.targetAuthority=uri.getAuthority();
     this.targetPath=uri.getPath();
-    this.targetQuery=uri.getQuery();
+    this.targetQuery=uri.getRawQuery();
     
   }
   
@@ -128,8 +128,12 @@ public class RedirectFilter
     { log.debug("Redirect filter in "+getPath()+" processing "+httpRequest.getRequestURI());
     }
     
+    // The query is kept as it was sent, which need not be a valid URI
+    String requestURL=httpRequest.getRequestURL().toString();
+    int queryPos=requestURL.indexOf('?');
     URI requestURI
-      =URI.create(((HttpServletRequest) request).getRequestURL().toString());
+      =URI.create(queryPos<0?requestURL:requestURL.substring(0,queryPos));
+    String requestQuery=httpRequest.getQueryString();
     String url=redirectURL;
     
     if (changeParts)
@@ -204,14 +208,14 @@ public class RedirectFilter
       }
       
       String newPath=targetPath!=null?targetPath+appendPath:appendPath;
-      String newQuery=targetQuery!=null
-        ?targetQuery+requestURI.getQuery():requestURI.getQuery();
-      
-      
       try
       { 
-        URI destURI=new URI(newScheme,newAuthority,newPath,newQuery,null);
+        URI destURI=new URI(newScheme,newAuthority,newPath,null,null);
         url=destURI.toString();
+        if (targetQuery!=null)
+        { url=url+"?"+targetQuery;
+        }
+        url=appendQuery(url,requestQuery);
       }
       catch (URISyntaxException x)
       { throw new ServletException("Error creating redirect URI ",x);
@@ -223,13 +227,8 @@ public class RedirectFilter
       { 
         // Local redirect should preserve query part
         url
-          =requestURI.resolve
-            (redirectURL
-              +(requestURI.getRawQuery()!=null
-                ?"?"+requestURI.getRawQuery()
-                :""
-               )
-            ).toString();
+          =appendQuery
+            (requestURI.resolve(redirectURL).toString(),requestQuery);
       }
     }
     
@@ -246,6 +245,22 @@ public class RedirectFilter
       httpResponse.setStatus(301);
       httpResponse.setHeader("Location",url);
     }
+  }
+
+  /**
+   * Put the query of a request, as it was sent, at the end of an address. One
+   *   that ends with the name of a parameter gets it as the value of that.
+   */
+  private static String appendQuery(String url,String query)
+  {
+    if (query==null || query.isEmpty())
+    { return url;
+    }
+    if (url.indexOf('?')<0)
+    { return url+"?"+query;
+    }
+    char last=url.charAt(url.length()-1);
+    return url+(last=='?' || last=='&' || last=='='?"":"&")+query;
   }
 
   public String getFilterType()

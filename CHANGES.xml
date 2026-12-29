@@ -27,9 +27,15 @@
         </scm:Note>
         <scm:Note>Ensure hidden files are hidden at all levels
         </scm:Note>
+        <scm:Note>Hide dot-files with exclusions
+        </scm:Note>
         <scm:Note>Add stubs to support future uploads
         </scm:Note>
         <scm:Note>Harden muitipart uplaod path
+        </scm:Note>
+        <scm:Note>Fix RedirectFilter corner case formatting
+        </scm:Note>
+        <scm:Note>Optionalize loading .control.xml files
         </scm:Note>
       </notes>
       

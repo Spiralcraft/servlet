@@ -67,6 +67,7 @@ class FilterSet
     (Resource containerResource
     ,PathTree<FilterSet> node
     ,FilterConfig config
+    ,boolean useControlFiles
     )
     throws IOException
   { 
@@ -88,7 +89,17 @@ class FilterSet
       Resource controlResource
         =containerResource.asContainer().getChild(controlFileName);
       if (controlResource.exists())
-      { loadResource(controlResource,path);
+      { 
+        if (useControlFiles)
+        { loadResource(controlResource,path);
+        }
+        else
+        {
+          log.warning
+            ("Not used, since control files are turned off for this site: "
+            +controlResource.getURI()
+            );
+        }
       }
       
       pathContextFilter.setPath(path);

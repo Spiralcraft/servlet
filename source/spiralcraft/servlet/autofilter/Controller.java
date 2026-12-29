@@ -75,7 +75,7 @@ import spiralcraft.vfs.Package;
  *   container context. The controller monitors the resource tree being
  *   served by the context and maintains sets of filters for specific
  *   paths as defined by the ".control.xml" control files found in the
- *   paths.
+ *   paths, if these are turned on.
  * </p>
  *   
  * <p>The Controller will re-scan the resource tree for new or changed
@@ -90,6 +90,7 @@ public class Controller
   
   private int updateIntervalMs=10000;
   private boolean enableDynamicUpdates=false;
+  private boolean useControlFiles=false;
   
   private final HashMap<String,CacheEntry> uriCache
     =new HashMap<String,CacheEntry>();
@@ -138,6 +139,18 @@ public class Controller
   
   
   /**
+   * <p>Whether the ".control.xml" files in the folders of the site are used,
+   *   which they are not by default. The server turns them on in the
+   *   Controller which it adds to a site that declares none. A site that
+   *   declares one can turn them on with its init parameter
+   *   "spiralcraft.servlet.useControlFiles".
+   * </p>
+   */
+  public void setUseControlFiles(boolean useControlFiles)
+  { this.useControlFiles=useControlFiles;
+  }
+
+  /**
    * Filter.init()
    */
   @Override
@@ -162,6 +175,13 @@ public class Controller
     { this.enableDynamicUpdates=true;
     }
     
+    if ("true".equals(config.getServletContext()
+               .getInitParameter("spiralcraft.servlet.useControlFiles")
+               )
+       )
+    { this.useControlFiles=true;
+    }
+
     // Run autoconfig here
     
     this.config=new StandardFilterConfig(null,config.getServletContext(),null);
@@ -724,7 +744,7 @@ public class Controller
     
       if (filterSet==null)
       {
-        filterSet=new FilterSet(resource,node,config);
+        filterSet=new FilterSet(resource,node,config,useControlFiles);
         if (!filterSet.isNull())
         { dirty=true;
         }
