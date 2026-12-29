@@ -522,6 +522,18 @@ public class UIService
 
 
     }
+    catch (RuntimeException x)
+    {
+      // The elements of the page wrap an exception on its way up
+      Throwable cause=x;
+      while (cause!=null && !(cause instanceof ForbiddenException))
+      { cause=cause.getCause();
+      }
+      if (cause==null)
+      { throw x;
+      }
+      response.sendError(403,cause.getMessage());
+    }
     finally
     { 
       httpFocus.pop();

@@ -29,6 +29,8 @@
         </scm:Note>
         <scm:Note>Add stubs to support future uploads
         </scm:Note>
+        <scm:Note>Harden muitipart uplaod path
+        </scm:Note>
       </notes>
       
       <path>source/spiralcraft/servlet

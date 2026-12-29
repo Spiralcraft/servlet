@@ -252,6 +252,7 @@ public class ServiceContext
         this.post
           =VariableMap.fromUrlEncodedForm
             (postString,FormLimit.fieldsOf(request));
+        MultipartVariableMap.removeLocations(this.post);
       }
       else if (contentType.startsWith("multipart/form-data"))
       {

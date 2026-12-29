@@ -56,6 +56,7 @@ public class Request
             (hsr.getInputStream(), hsr.getContentLength(),StandardCharsets.UTF_8);
         VariableMap.checkFieldCount(content,FormLimit.fieldsOf(hsr));
         post.parseEncodedForm(content);
+        MultipartVariableMap.removeLocations(post);
       }
       return post;
     }

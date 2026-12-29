@@ -15,6 +15,7 @@
 package spiralcraft.servlet.webui.components.kit;
 
 
+import java.io.File;
 import java.io.IOException;
 import java.net.URI;
 
@@ -28,6 +29,7 @@ import spiralcraft.lang.kit.Callable;
 import spiralcraft.log.ClassLog;
 import spiralcraft.servlet.webui.Control;
 import spiralcraft.servlet.webui.ControlState;
+import spiralcraft.servlet.webui.ForbiddenException;
 import spiralcraft.servlet.webui.ServiceContext;
 import spiralcraft.servlet.webui.components.html.Form;
 import spiralcraft.text.MessageFormat;
@@ -291,6 +293,45 @@ public abstract class AbstractFileControl
 
   
 
+  /**
+   * Whether a path leaves the folder it starts from, at any point
+   */
+  private static boolean escapes(String path)
+  {
+    int depth=0;
+    for (String segment:path.replace(File.separatorChar,'/').split("/"))
+    {
+      if (segment.equals(".."))
+      {
+        depth--;
+        if (depth<0)
+        { return true;
+        }
+      }
+      else if (!segment.isEmpty() && !segment.equals("."))
+      { depth++;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * End the request with a 403 if a path, which the client can have a part
+   *   in, leaves the folder it starts from
+   */
+  private void requireInside(ServiceContext context,String path)
+  {
+    if (escapes(path))
+    {
+      log.info
+        ("Refused an upload to a path outside of its folder, from "
+        +context.getRequest().getRemoteAddr()+" for "
+        +context.getRequest().getRequestURI()
+        );
+      throw new ForbiddenException("The path of the file is not permitted");
+    }
+  }
+
   private String nextUniqueName(String filename)
   {
     int dotPos=filename.indexOf('.');
@@ -366,13 +407,12 @@ public abstract class AbstractFileControl
       }
 
       
-      if (filename!=null && target!=null)
-      {
+      // Only a file has a location: a name alone is not one
+      String temporaryURI
+        =context.getPost().getFirst(state.getVariableName()+".temporaryURI");
 
-        
-        String temporaryURI
-          =context.getPost().getFirst(state.getVariableName()+".temporaryURI");
-        
+      if (filename!=null && temporaryURI!=null && target!=null)
+      {
         try
         {
           if (debug)
@@ -380,6 +420,8 @@ public abstract class AbstractFileControl
             log.fine("Got file "+filename);
             log.fine("Got uri "+temporaryURI);
           }
+          requireInside(context,filename);
+
           Resource tempResource=Resolver.getInstance().resolve(temporaryURI);
           
           if (maxSize>0 && tempResource.getSize()>maxSize)
@@ -433,6 +475,8 @@ public abstract class AbstractFileControl
                   (dirURI+" absolute URI not allowed");
               }
               
+              requireInside(context,dirURI.getPath());
+
               Path path=new Path(dirURI.getPath(),'/');
               if (path.isAbsolute())
               { path=path.subPath(0);
