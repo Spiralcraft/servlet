@@ -169,15 +169,7 @@ public class Redirect
   private void setupRedirect(ServiceContext context)
     throws ServletException
   {
-    String referer=context.getRequest().getRequestURL().toString();
-    
-    URI refererURI;
-    try
-    { refererURI=new URI(referer);
-    }
-    catch (URISyntaxException x)
-    { throw new ServletException(x);
-    }
+    URI refererURI=context.getFullRequestURI();
     
     URI redirectURI=null;
     
@@ -215,15 +207,15 @@ public class Redirect
     { redirectScheme=refererURI.getScheme();
     }
     
-    String redirectAuthority=redirectURI.getAuthority();
+    String redirectAuthority=redirectURI.getRawAuthority();
     if (redirectAuthority==null)
-    { redirectAuthority=refererURI.getAuthority();
+    { redirectAuthority=refererURI.getRawAuthority();
     }
     
     // If no path was specified, use the request path
-    String redirectPath=redirectURI.getPath();
+    String redirectPath=redirectURI.getRawPath();
     if (redirectPath==null || redirectPath.length()==0)
-    { redirectPath=refererURI.getPath();
+    { redirectPath=refererURI.getRawPath();
     }
     
     if (redirectPath!=null 
@@ -231,7 +223,7 @@ public class Redirect
         && redirectPath.charAt(0)!='/'
         )
     { redirectPath
-        =URI.create(refererURI.getPath()).resolve(redirectPath).toString();
+        =URI.create(refererURI.getRawPath()).resolve(redirectPath).toString();
     }
     
     String redirectQuery=redirectURI.getRawQuery();
@@ -249,7 +241,9 @@ public class Redirect
     { 
       if (redirectQuery==null || !redirectQuery.contains(refererParameter+"="))
       {
-        String refererQuery=refererParameter+"="+URLDataEncoder.encode(referer);
+        String refererQuery
+          =refererParameter
+          +"="+URLDataEncoder.encode(context.getFullRequestURL());
         if (redirectQuery!=null)
         { redirectQuery=redirectQuery+"&"+refererQuery;
         }
@@ -281,6 +275,8 @@ public class Redirect
           +(redirectQuery!=null?"?"+redirectQuery:"")
           );
 
+      // The browser does not send a fragment, so an address that differs
+      //   only in it would come back here
       if (redirect.equals(refererURI))
       { 
         if (debug)
@@ -303,7 +299,10 @@ public class Redirect
           }
         }
         else
-        { context.redirect(redirect);
+        {
+          String fragment=redirectURI.getRawFragment();
+          context.redirect
+            (fragment!=null?new URI(redirect+"#"+fragment):redirect);
         }
       }
     }

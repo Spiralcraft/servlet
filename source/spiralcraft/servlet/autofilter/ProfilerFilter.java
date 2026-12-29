@@ -29,6 +29,7 @@ import spiralcraft.lang.reflect.BeanReflector;
 import spiralcraft.lang.util.LangUtil;
 import spiralcraft.log.Level;
 import spiralcraft.servlet.autofilter.spi.RequestFocusFilter;
+import spiralcraft.servlet.kit.RequestPath;
 
 import spiralcraft.profiler.ProfilerAgent;
 
@@ -96,7 +97,7 @@ public class ProfilerFilter
       agent.stop();
       StringBuilder report=new StringBuilder();
       report.append("PROFILED ");
-      report.append(request.getRequestURL().toString());
+      report.append(RequestPath.fullRequestURL(request));
       report.append("\r\n");
       try
       { agent.generateReport(report,null);

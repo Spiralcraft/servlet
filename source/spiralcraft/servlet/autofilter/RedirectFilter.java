@@ -128,11 +128,8 @@ public class RedirectFilter
     { log.debug("Redirect filter in "+getPath()+" processing "+httpRequest.getRequestURI());
     }
     
+    URI requestURI=URI.create(httpRequest.getRequestURL().toString());
     // The query is kept as it was sent, which need not be a valid URI
-    String requestURL=httpRequest.getRequestURL().toString();
-    int queryPos=requestURL.indexOf('?');
-    URI requestURI
-      =URI.create(queryPos<0?requestURL:requestURL.substring(0,queryPos));
     String requestQuery=httpRequest.getQueryString();
     String url=redirectURL;
     

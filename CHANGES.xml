@@ -16,6 +16,18 @@
     <detail>
 
     <scm:Change>
+      <revision>-dev131
+      </revision>
+      <notes>
+        <scm:Note>Refactor getRequestURL and its clients to match servlet spec
+        </scm:Note>
+      </notes>
+    
+      <path>source/spiralcraft/servlet
+      </path>
+    </scm:Change>
+
+    <scm:Change>
       <revision>-dev130
       </revision>
       <notes>

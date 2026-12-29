@@ -34,6 +34,7 @@ import spiralcraft.log.ClassLog;
 import spiralcraft.log.Level;
 import spiralcraft.security.auth.AuthSession;
 import spiralcraft.security.auth.Permission;
+import spiralcraft.servlet.kit.RequestPath;
 import spiralcraft.text.html.URLDataEncoder;
 import spiralcraft.util.Path;
 
@@ -125,7 +126,7 @@ public class GuardCondition
   
   private URI createRedirectURI(URI redirectURI,HttpServletRequest request)
   {
-    String referer=request.getRequestURL().toString();
+    String referer=RequestPath.fullRequestURL(request);
     URI redirect
       =URI.create
         (redirectURI.getPath()+"?referer="+URLDataEncoder.encode(referer));

@@ -35,6 +35,7 @@ import spiralcraft.lang.util.LangUtil;
 import spiralcraft.security.auth.AuthSession;
 import spiralcraft.security.auth.Permission;
 import spiralcraft.servlet.autofilter.spi.FocusFilter;
+import spiralcraft.servlet.kit.RequestPath;
 import spiralcraft.util.Path;
 import spiralcraft.util.URIUtil;
 
@@ -273,7 +274,7 @@ public class GuardFilter
 
       if (failedAuthentication && loginURI!=null)
       {
-        String referer=httpRequest.getRequestURL().toString();
+        String referer=RequestPath.fullRequestURL(httpRequest);
         URI redirectURI
           =URIUtil.addQueryParameter(loginURI,"referer",referer);
         if (debug)
@@ -284,7 +285,7 @@ public class GuardFilter
       }
       else
       {
-        String referer=httpRequest.getRequestURL().toString();
+        String referer=RequestPath.fullRequestURL(httpRequest);
         URI redirectURI=redirectUriX!=null?redirectUriX.get():null;
         if (redirectURI!=null)
         { 

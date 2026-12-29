@@ -22,7 +22,8 @@ import spiralcraft.servlet.kit.InternalHttpServletRequest;
 
 /**
  * <p>What a request of the kit asks its context for, when it is asked for a
- *   dispatcher, for the assertions of DispatchPathTest.assy.xml.
+ *   dispatcher, and what it gives as its URL, for the assertions of
+ *   DispatchPathTest.assy.xml.
  * </p>
  */
 public class DispatchFixture
@@ -46,6 +47,25 @@ public class DispatchFixture
     request.updateServletPath(servletPath);
     request.getRequestDispatcher(path);
     return seen[0];
+  }
+
+  /**
+   * @return the end of the URL of a request, from its path on
+   */
+  public static String url(String requestURI,String queryString)
+  {
+    InternalHttpServletRequest request
+      =new InternalHttpServletRequest()
+    {
+      @Override
+      public String getQueryString()
+      { return queryString;
+      }
+    };
+    request.start();
+    request.setRequestURI(requestURI);
+    String url=request.getRequestURL().toString();
+    return url.substring(url.indexOf(requestURI));
   }
 
   private static ServletContext context(String[] seen)

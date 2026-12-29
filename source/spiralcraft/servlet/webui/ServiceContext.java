@@ -27,6 +27,7 @@ import spiralcraft.app.StateFrame;
 import spiralcraft.servlet.PublicLocator;
 import spiralcraft.servlet.kit.ContextAdapter;
 import spiralcraft.servlet.kit.FormLimit;
+import spiralcraft.servlet.kit.RequestPath;
 import spiralcraft.servlet.webui.kit.PortSession;
 import spiralcraft.text.html.URLDataEncoder;
 import spiralcraft.textgen.EventContext;
@@ -470,18 +471,8 @@ public class ServiceContext
 
     if (!rawURI.isAbsolute())
     { 
-      URI requestURL=URI.create(request.getRequestURL().toString());
-      
       // Make rawURI absolute
-      rawURI= URI.create
-        (requestURL.getScheme()
-        +"://"
-        +requestURL.getRawAuthority()
-        +requestURL.getRawPath()
-        )
-        .resolve
-        ( rawURI
-        );
+      rawURI=getFullRequestURI().resolve(rawURI);
     }
       
     // Insert the combined query to complete the redirect URI
@@ -492,7 +483,7 @@ public class ServiceContext
         +rawURI.getRawAuthority()
         +(rawURI.getRawPath()!=null?rawURI.getRawPath():"")
         +(query!=null?"?"+query:"")
-        +(rawURI.getRawFragment()!=null?"+"+rawURI.getRawFragment():"")
+        +(rawURI.getRawFragment()!=null?"#"+rawURI.getRawFragment():"")
         );
       
     if (debugLevel.canLog(Level.DEBUG))
@@ -534,6 +525,20 @@ public class ServiceContext
   }
   
   
+  /**
+   * The whole address of the request, with its query as sent
+   */
+  public String getFullRequestURL()
+  { return RequestPath.fullRequestURL(request);
+  }
+
+  /**
+   * The whole address of the request, with its query, as a URI
+   */
+  public URI getFullRequestURI()
+  { return RequestPath.fullRequestURI(request);
+  }
+
   public boolean isSameReferer()
   { 
     String referer=request.getHeader("Referer");
@@ -542,7 +547,7 @@ public class ServiceContext
       URI refererURI=URIUtil.trimToPath
         (URI.create(referer));
       URI requestURI=URIUtil.trimToPath
-        (URI.create(request.getRequestURL().toString()));
+        (getFullRequestURI());
       return requestURI.equals(refererURI);
     }
     else

@@ -15,7 +15,10 @@
 package spiralcraft.servlet.kit;
 
 import java.io.ByteArrayOutputStream;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
+
+import javax.servlet.http.HttpServletRequest;
 
 /**
  * <p>The forms of the path of a request.
@@ -30,6 +33,10 @@ import java.nio.charset.StandardCharsets;
  *     Filters and constraints judge this one, and files are looked up by
  *     it, so that what is judged is what is served.</li>
  * </ul>
+ *
+ * <p>And its whole address, with the query, which the servlet API gives in
+ *   parts only.
+ * </p>
  */
 public class RequestPath
 {
@@ -114,6 +121,41 @@ public class RequestPath
     return end>1 && requestURI.startsWith("/")
       ?"/"+requestURI.substring(end)
       :requestURI;
+  }
+
+  /**
+   * <p>The whole address of a request, with its query as sent, for a link
+   *   back to it. getRequestURL() has no query.
+   * </p>
+   */
+  public static String fullRequestURL(HttpServletRequest request)
+  {
+    String query=request.getQueryString();
+    return request.getRequestURL()+(query!=null?"?"+query:"");
+  }
+
+  /**
+   * <p>The whole address of a request, with its query, as a URI. What
+   *   browsers send and a URI does not take, such as "|", is escaped in the
+   *   path and the query; a host name with it fails.
+   * </p>
+   */
+  public static URI fullRequestURI(HttpServletRequest request)
+  {
+    String url=fullRequestURL(request);
+    int path=url.indexOf('/',url.indexOf("://")+3);
+    StringBuilder ret=new StringBuilder(url.length());
+    ret.append(url,0,path);
+    for (char c: url.substring(path).toCharArray())
+    {
+      if (c<=' ' || c==127 || "\"<>\\^`{|}".indexOf(c)>=0)
+      { ret.append(String.format("%%%02X",(int) c));
+      }
+      else
+      { ret.append(c);
+      }
+    }
+    return URI.create(ret.toString());
   }
 
   /**

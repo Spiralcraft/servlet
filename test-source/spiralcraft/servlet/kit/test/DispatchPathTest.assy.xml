@@ -64,5 +64,14 @@
       <testX>.equals("/garden/page header.html")
       </testX>
     </test:Assertion>
+
+    <test:Assertion>
+      <name>the URL of a request has no query
+      </name>
+      <subjectX>[@kt:DispatchFixture].@url("/garden/tools.html","id=42")
+      </subjectX>
+      <testX>.equals("/garden/tools.html")
+      </testX>
+    </test:Assertion>
   </sequence>
 </test:TestGroup>

@@ -88,7 +88,7 @@ public class Guard
   private void setupRedirect(ServiceContext context)
     throws ServletException
   {
-    String referer=context.getRequest().getRequestURL().toString();
+    String referer=context.getFullRequestURL();
     URI redirect
       =URI.create
         (loginURI.getPath()+"?referer="+URLDataEncoder.encode(referer));
