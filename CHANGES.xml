@@ -21,10 +21,23 @@
       <notes>
         <scm:Note>Fix Guard failing open when result is null or assertion throws
         </scm:Note>
+        <scm:Note>Fix various guard encoding-redirects and response strategy
+        </scm:Note>
       </notes>
     
-      <path>source/spiralcraft/servlet/rpc/Guard.java
+      <path>source/spiralcraft/servlet
       </path>
+      
+      <resources>
+        <URI>rpc/Guard.java
+        </URI>
+        <URI>webui/components/Guard.java
+        </URI>
+        <URI>autofilter/GuardCondition.java
+        </URI>
+        <URI>autofilter/GuardFilter.java
+        </URI>
+      </resources>
     </scm:Change>
 
     <scm:Change>

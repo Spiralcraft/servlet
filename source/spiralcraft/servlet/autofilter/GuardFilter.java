@@ -36,13 +36,15 @@ import spiralcraft.security.auth.AuthSession;
 import spiralcraft.security.auth.Permission;
 import spiralcraft.servlet.autofilter.spi.FocusFilter;
 import spiralcraft.servlet.kit.RequestPath;
+import spiralcraft.servlet.kit.StatusResponse;
 import spiralcraft.util.Path;
 import spiralcraft.util.URIUtil;
 
 /**
  * Protects access to a resource, allowing access when a specified
  *   guard Expression<Boolean> returns true, and returning an
- *   alternate result otherwise.
+ *   alternate result otherwise: a redirect, a message with the responseCode,
+ *   or the responseCode alone. A reply that the guard has made itself stays.
  * 
  * @author mike
  *
@@ -62,7 +64,7 @@ public class GuardFilter
   private Path[] bypassPaths;
   private GuardCondition[] conditions;
   
-  private int responseCode=501;
+  private int responseCode=403;
   
   {
     setGlobal(true);
@@ -304,10 +306,13 @@ public class GuardFilter
           if (message!=null)
           {
             httpResponse.setContentType("text/plain");
-            httpResponse.setContentLength(message.length());
+            httpResponse.setContentLength(contentLength(httpResponse,message));
             response.getWriter().write(message);
             response.getWriter().flush();
           }
+        }
+        else if (!isAnswered(httpResponse))
+        { httpResponse.setStatus(responseCode);
         }
       }
     }
@@ -331,6 +336,27 @@ public class GuardFilter
       }
       chain.doFilter(httpRequest,response);
     }
+  }
+
+  /**
+   * The length in bytes of a message in the encoding of the response
+   */
+  static int contentLength(HttpServletResponse response,String message)
+    throws IOException
+  { return message.getBytes(response.getCharacterEncoding()).length;
+  }
+
+  /**
+   * Whether the guard has sent a redirect or set a status itself. An error
+   *   it has sent can be pending, and is not affected by a status.
+   */
+  static boolean isAnswered(HttpServletResponse response)
+  {
+    return response.isCommitted()
+      || (response instanceof StatusResponse
+          && ((StatusResponse) response).getStatus()
+              !=HttpServletResponse.SC_OK
+         );
   }
 
   public String getFilterType()

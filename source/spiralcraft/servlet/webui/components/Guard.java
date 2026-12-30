@@ -29,11 +29,11 @@ import spiralcraft.security.auth.AuthSession;
 
 import spiralcraft.servlet.webui.Component;
 import spiralcraft.servlet.webui.ServiceContext;
-import spiralcraft.text.html.URLDataEncoder;
 
 import spiralcraft.app.Dispatcher;
 import spiralcraft.app.Message;
 import spiralcraft.app.InitializeMessage;
+import spiralcraft.util.URIUtil;
 
 /**
  * <P>Secures a block of content by redirecting to another page if the user
@@ -89,9 +89,7 @@ public class Guard
     throws ServletException
   {
     String referer=context.getFullRequestURL();
-    URI redirect
-      =URI.create
-        (loginURI.getPath()+"?referer="+URLDataEncoder.encode(referer));
+    URI redirect=URIUtil.addQueryParameter(loginURI,"referer",referer);
     if (debug)
     { log.fine("Setting up redirect to "+redirect);
     }

@@ -35,8 +35,8 @@ import spiralcraft.log.Level;
 import spiralcraft.security.auth.AuthSession;
 import spiralcraft.security.auth.Permission;
 import spiralcraft.servlet.kit.RequestPath;
-import spiralcraft.text.html.URLDataEncoder;
 import spiralcraft.util.Path;
+import spiralcraft.util.URIUtil;
 
 /**
  * Protects access to a resource, allowing access when a specified
@@ -58,7 +58,7 @@ public class GuardCondition
   private Path[] bypassPaths;
   private Level logLevel=Level.INFO;
   private ClassLog log=ClassLog.getInstance(GuardCondition.class);
-  private int responseCode=501;
+  private int responseCode=403;
   
 
   public void setBypassPaths(Path[] bypassPaths)
@@ -127,10 +127,7 @@ public class GuardCondition
   private URI createRedirectURI(URI redirectURI,HttpServletRequest request)
   {
     String referer=RequestPath.fullRequestURL(request);
-    URI redirect
-      =URI.create
-        (redirectURI.getPath()+"?referer="+URLDataEncoder.encode(referer));
-    return redirect;
+    return URIUtil.addQueryParameter(redirectURI,"referer",referer);
   }
 
   
@@ -194,10 +191,14 @@ public class GuardCondition
         if (message!=null)
         {
           response.setContentType("text/plain");
-          response.setContentLength(message.length());
+          response.setContentLength
+            (GuardFilter.contentLength(response,message));
           response.getWriter().write(message);
           response.getWriter().flush();
         }
+      }
+      else if (!GuardFilter.isAnswered(response))
+      { response.setStatus(responseCode);
       }
       return false;
     }
