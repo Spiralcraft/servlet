@@ -5,8 +5,6 @@ import spiralcraft.common.declare.DeclarationInfo;
 import spiralcraft.lang.BindException;
 import spiralcraft.lang.Binding;
 import spiralcraft.lang.Focus;
-import spiralcraft.log.ClassLog;
-import spiralcraft.log.Level;
 
 /**
  * Encapsulates a condition in a set of fall-through conditions that must
@@ -18,8 +16,6 @@ import spiralcraft.log.Level;
 public class Guard
   implements Declarable
 { 
-  private static final ClassLog log=ClassLog.getInstance(Guard.class);
-  
   private DeclarationInfo declarationInfo;
   
   private Binding<Boolean> assertion;
@@ -45,7 +41,9 @@ public class Guard
   /**
    * Check for a non-null guard response. Execute onFailure if failed. 
    * 
-   * @return
+   * @return the response of a refusal, or null if the call may go on
+   * @throws RuntimeException if the check fails with an error, which is not
+   *   to let the call go on
    */
   public Response check()
   {
@@ -59,19 +57,15 @@ public class Guard
         if (onFailure!=null)
         { onFailure.get();
         }
-        if (denialResponse!=null)
-        { return denialResponse.get();
-        }
-        else
-        { return defaultResponse;
-        }
+        Response r=denialResponse!=null?denialResponse.get():null;
+        return r!=null?r:defaultResponse;
       }
       else
       {
         if (denialResponse!=null)
         {
           Response r=denialResponse.get();
-          if (r!=null)
+          if (r!=null && onFailure!=null)
           { onFailure.get();
           }
           return r;
@@ -82,9 +76,8 @@ public class Guard
       
     }
     catch (Exception x)
-    { log.log(Level.WARNING,"Error checking assertion "+getDeclarationInfo(),x);
+    { throw new RuntimeException("Error checking guard "+getDeclarationInfo(),x);
     }
-    return null;
   }
 
   /**
@@ -106,7 +99,8 @@ public class Guard
 
   /**
    * Determines which response to return when the assertion fails or has not been
-   *   specified.
+   *   specified. If it is null, a failed assertion gets the default response,
+   *   and a call without an assertion goes on.
    * 
    * @param failureResponse
    */

@@ -19,6 +19,18 @@
       <revision>-dev131
       </revision>
       <notes>
+        <scm:Note>Fix Guard failing open when result is null or assertion throws
+        </scm:Note>
+      </notes>
+    
+      <path>source/spiralcraft/servlet/rpc/Guard.java
+      </path>
+    </scm:Change>
+
+    <scm:Change>
+      <revision>-dev131
+      </revision>
+      <notes>
         <scm:Note>Refactor getRequestURL and its clients to match servlet spec
         </scm:Note>
       </notes>
