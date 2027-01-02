@@ -401,6 +401,21 @@ public class UIService
   throws IOException,ServletException
   {
 
+    if (!ServiceContext.canRead(request))
+    {
+      // Before a session is started for it. In a page that is included, the
+      //   container ignores the error, so this line is all there is of it.
+      if (log.canLog(Level.INFO))
+      {
+        log.info
+          ("Refused a body that is not a form, from "
+          +request.getRemoteAddr()+" for "+request.getRequestURI()
+          );
+      }
+      response.sendError(415);
+      return;
+    }
+
     httpFocus.push(servletContext, request, response);
 
     // Move to UIServlet from parameter in this page 

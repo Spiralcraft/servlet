@@ -19,6 +19,25 @@
       <revision>-dev131
       </revision>
       <notes>
+        <scm:Note>Refuse unaccepted body types early
+        </scm:Note>
+      </notes>
+    
+      <path>source/spiralcraft/servlet/webui
+      </path>
+      
+      <resources>
+        <URI>ServiceContext.java
+        </URI>
+        <URI>UIService.java
+        </URI>
+      </resources>
+    </scm:Change>
+
+    <scm:Change>
+      <revision>-dev131
+      </revision>
+      <notes>
         <scm:Note>Fix Guard failing open when result is null or assertion throws
         </scm:Note>
         <scm:Note>Fix various guard encoding-redirects and response strategy

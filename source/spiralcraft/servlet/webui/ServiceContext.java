@@ -72,6 +72,10 @@ public class ServiceContext
   private static final Level debugLevel
     =ClassLog.getInitialDebugLevel(ServiceContext.class,null);
   
+  private static final String URLENCODED_FORM
+    ="application/x-www-form-urlencoded";
+  private static final String MULTIPART_FORM="multipart/form-data";
+
   private static final ThreadLocalStack<ServiceContext> threadContext
     =new ThreadLocalStack<ServiceContext>(true);
   
@@ -228,6 +232,35 @@ public class ServiceContext
   { return request;
   }
   
+  /**
+   * Whether the request has a body for a page to read, which only a POST has
+   */
+  private static boolean hasForm(HttpServletRequest request)
+  { return "POST".equals(request.getMethod()) && request.getContentLength()>0;
+  }
+
+  /**
+   * Whether the Content-Type of the request is the specified type, in any case
+   *   and with any parameters
+   */
+  private static boolean isType(HttpServletRequest request,String type)
+  {
+    String contentType=request.getContentType();
+    return contentType!=null
+      && contentType.regionMatches(true,0,type,0,type.length());
+  }
+
+  /**
+   * Whether setRequest() can read the body of the request, if it has one for a
+   *   page: a form of either type
+   */
+  static boolean canRead(HttpServletRequest request)
+  {
+    return !hasForm(request)
+      || isType(request,URLENCODED_FORM)
+      || isType(request,MULTIPART_FORM);
+  }
+
   void setRequest(HttpServletRequest request)
     throws IOException,ServletException
   { 
@@ -238,10 +271,9 @@ public class ServiceContext
     { this.query=VariableMap.fromUrlEncodedString(queryString);
     }
     
-    if (request.getContentLength()>0)
+    if (hasForm(request))
     {
-      String contentType=request.getContentType();
-      if (contentType.startsWith("application/x-www-form-urlencoded"))
+      if (isType(request,URLENCODED_FORM))
       { 
         // String characterEncoding=request.getCharacterEncoding();
         String postString
@@ -255,7 +287,7 @@ public class ServiceContext
             (postString,FormLimit.fieldsOf(request));
         MultipartVariableMap.removeLocations(this.post);
       }
-      else if (contentType.startsWith("multipart/form-data"))
+      else if (isType(request,MULTIPART_FORM))
       {
         MultipartVariableMap map=new MultipartVariableMap();
         if (request.getCharacterEncoding()!=null)
@@ -265,7 +297,7 @@ public class ServiceContext
         map.setMaxFormFields(FormLimit.fieldsOf(request));
         map.read
           (request.getInputStream()
-          ,contentType
+          ,request.getContentType()
           ,request.getContentLength()
           );
         this.post=map;
